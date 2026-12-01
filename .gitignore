@@ -99,3 +99,7 @@ iOSInjectionProject/
 # Node deps for .claude skill scripts
 node_modules/
 .claude/skills/*/scripts/new-sheets.json
+
+# Signing keys — never commit
+*.jks
+*.keystore
