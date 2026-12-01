@@ -292,13 +292,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 2544YU86PY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "HocDanTranh-Guzheng-DanThanh/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Học Đàn Tranh - Guzheng - Đan Thanh";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Ứng dụng KHÔNG truy cập camera. Quyền này tồn tại vì thư viện phát hiện cao độ âm thanh có liên kết một API media-capture chung, nhưng tính năng camera không bao giờ được kích hoạt.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Ứng dụng cần truy cập microphone để phát hiện cao độ âm thanh, phục vụ tính năng lên dây đàn tranh.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -308,7 +310,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "hocdantranh.vn.HocDanTranh-Guzheng-DanThanh";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -327,13 +329,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 2544YU86PY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "HocDanTranh-Guzheng-DanThanh/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Học Đàn Tranh - Guzheng - Đan Thanh";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Ứng dụng KHÔNG truy cập camera. Quyền này tồn tại vì thư viện phát hiện cao độ âm thanh có liên kết một API media-capture chung, nhưng tính năng camera không bao giờ được kích hoạt.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Ứng dụng cần truy cập microphone để phát hiện cao độ âm thanh, phục vụ tính năng lên dây đàn tranh.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -343,7 +347,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "hocdantranh.vn.HocDanTranh-Guzheng-DanThanh";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
