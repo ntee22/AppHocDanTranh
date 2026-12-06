@@ -27,10 +27,16 @@ struct LessonDetailView: View {
         ZStack {
             PaperBackground()
 
-            ScrollView {
-                VStack(spacing: 0) {
-                    videoSection
-                    detailContent
+            GeometryReader { geo in
+                if geo.size.width >= WideLayout.twoPaneMinWidth {
+                    twoPane(in: geo.size)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            videoSection
+                            detailContent
+                        }
+                    }
                 }
             }
         }
@@ -49,6 +55,29 @@ struct LessonDetailView: View {
         }
     }
 
+    // MARK: - Wide layout
+
+    /// Open iPhone Duo / landscape / iPad: the video stays put on the left while
+    /// the techniques and tips scroll beside it, so you can watch and read at once.
+    private func twoPane(in size: CGSize) -> some View {
+        // The 16:9 player is sized from whichever runs out first: width or height.
+        let videoWidth = min(size.width * 0.55 - 36, (size.height - 32) * 16 / 9)
+        return HStack(alignment: .top, spacing: 0) {
+            videoSection
+                .clipShape(RoundedRectangle(cornerRadius: access.isPlayable ? 12 : 0))
+                .frame(width: videoWidth)
+                .padding(.leading, access.isPlayable ? 18 : 0)
+                .padding(.top, access.isPlayable ? 16 : 0)
+                .frame(width: size.width * 0.55, alignment: .top)
+
+            ScrollView {
+                detailContent
+                    .frame(maxWidth: 560, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
     // MARK: - Video Section
 
     private var access: LessonAccess { viewModel.access(for: lesson) }
@@ -57,7 +86,7 @@ struct LessonDetailView: View {
     private var videoSection: some View {
         if access.isPlayable {
             LessonVideoPlayer(videoID: lesson.videoID)
-                .frame(height: 200)
+                .aspectRatio(16 / 9, contentMode: .fit)
                 .background(Color.black)
         } else if access == .locked {
             // Unreachable while FeatureFlags.iapEnabled is false — resolve() never

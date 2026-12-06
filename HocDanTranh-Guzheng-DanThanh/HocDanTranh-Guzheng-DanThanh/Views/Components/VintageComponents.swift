@@ -132,6 +132,12 @@ enum LessonAccent {
 
 // MARK: - Readable width
 
+/// Shared breakpoints for wide displays (iPhone Duo inner screen, landscape, iPad).
+enum WideLayout {
+    /// From this width a screen moves to its side-by-side layout.
+    static let twoPaneMinWidth: CGFloat = 600
+}
+
 extension View {
     /// Caps a page at a comfortable reading width and centers it, so rows and
     /// cards don't stretch edge to edge on wide displays (iPhone Duo inner

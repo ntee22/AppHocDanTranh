@@ -401,6 +401,43 @@ struct SheetViewer: View {
         let url: URL
     }
 
+    /// One sheet page: tap opens the zoom view.
+    @ViewBuilder
+    private func pageView(_ idx: Int, _ urlStr: String) -> some View {
+        if let url = directImageURL(urlStr) {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let img):
+                    img.resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .cornerRadius(8)
+                        .shadow(color: Color.black.opacity(0.1), radius: 8, y: 4)
+                        .padding(.horizontal, 16)
+                        .onTapGesture {
+                            zoomPage = PageSelection(id: idx, url: url)
+                        }
+                case .failure:
+                    VStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundColor(Color.inkMuted)
+                        Text("Không thể tải trang \(idx + 1)")
+                            .font(.system(size: 13))
+                            .foregroundColor(Color.inkMuted)
+                    }
+                    .frame(height: 200)
+                default:
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.paperDeep.opacity(0.5))
+                            .frame(height: 300)
+                        ProgressView().tint(Color.inkMuted)
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+
     var body: some View {
         ZStack {
             Color.paper.ignoresSafeArea()
@@ -440,54 +477,42 @@ struct SheetViewer: View {
                     .padding(.horizontal, 40)
                     .padding(.bottom, 8)
 
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 8) {
-                        // Hint shown once above first page
-                        HStack(spacing: 6) {
-                            Image(systemName: "hand.tap")
-                                .font(.system(size: 11))
-                            Text("👆 Nhấn vào trang để phóng to xem cho rõ nhé!")
-                                .font(.system(size: 11))
-                        }
-                        .foregroundColor(Color.inkMuted.opacity(0.6))
-                        .padding(.bottom, 4)
+                GeometryReader { geo in
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 8) {
+                            // Hint shown once above first page
+                            HStack(spacing: 6) {
+                                Image(systemName: "hand.tap")
+                                    .font(.system(size: 11))
+                                Text("👆 Nhấn vào trang để phóng to xem cho rõ nhé!")
+                                    .font(.system(size: 11))
+                            }
+                            .foregroundColor(Color.inkMuted.opacity(0.6))
+                            .padding(.bottom, 4)
 
-                        ForEach(Array(sheet.pages.enumerated()), id: \.offset) { idx, urlStr in
-                            if let url = directImageURL(urlStr) {
-                                AsyncImage(url: url) { phase in
-                                    switch phase {
-                                    case .success(let img):
-                                        img.resizable()
-                                            .aspectRatio(contentMode: .fit)
-                                            .cornerRadius(8)
-                                            .shadow(color: Color.black.opacity(0.1), radius: 8, y: 4)
-                                            .padding(.horizontal, 16)
-                                            .onTapGesture {
-                                                zoomPage = PageSelection(id: idx, url: url)
-                                            }
-                                    case .failure:
-                                        VStack(spacing: 8) {
-                                            Image(systemName: "exclamationmark.triangle")
-                                                .foregroundColor(Color.inkMuted)
-                                            Text("Không thể tải trang \(idx + 1)")
-                                                .font(.system(size: 13))
-                                                .foregroundColor(Color.inkMuted)
+                            if geo.size.width >= WideLayout.twoPaneMinWidth {
+                                // Open iPhone Duo / landscape / iPad: two pages side by side like a
+                                // music book on a stand — pages 1–2, 3–4, …
+                                ForEach(Array(stride(from: 0, to: sheet.pages.count, by: 2)), id: \.self) { first in
+                                    HStack(alignment: .top, spacing: 0) {
+                                        pageView(first, sheet.pages[first])
+                                            .frame(maxWidth: .infinity)
+                                        if first + 1 < sheet.pages.count {
+                                            pageView(first + 1, sheet.pages[first + 1])
+                                                .frame(maxWidth: .infinity)
+                                        } else {
+                                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                                         }
-                                        .frame(height: 200)
-                                    default:
-                                        ZStack {
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .fill(Color.paperDeep.opacity(0.5))
-                                                .frame(height: 300)
-                                            ProgressView().tint(Color.inkMuted)
-                                        }
-                                        .padding(.horizontal, 16)
                                     }
                                 }
+                            } else {
+                                ForEach(Array(sheet.pages.enumerated()), id: \.offset) { idx, urlStr in
+                                    pageView(idx, urlStr)
+                                }
                             }
-                        }
 
-                        Spacer().frame(height: 40)
+                            Spacer().frame(height: 40)
+                        }
                     }
                 }
             }

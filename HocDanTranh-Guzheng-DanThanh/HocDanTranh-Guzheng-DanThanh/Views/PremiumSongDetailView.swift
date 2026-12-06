@@ -21,7 +21,7 @@ struct PremiumSongDetailView: View {
             PaperBackground()
 
             GeometryReader { geo in
-                if geo.size.width >= Self.twoPaneMinWidth {
+                if geo.size.width >= WideLayout.twoPaneMinWidth {
                     twoPane(in: geo.size)
                 } else {
                     ScrollView {
@@ -51,7 +51,6 @@ struct PremiumSongDetailView: View {
 
     /// Width at which the trailer moves beside the details: the unfolded iPhone Duo or an iPad.
     /// A 9:16 trailer stacked above the text would otherwise fill the whole open screen.
-    private static let twoPaneMinWidth: CGFloat = 600
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
