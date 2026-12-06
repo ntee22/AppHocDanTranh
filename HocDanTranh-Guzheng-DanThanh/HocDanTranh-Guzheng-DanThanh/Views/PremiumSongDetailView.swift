@@ -20,17 +20,19 @@ struct PremiumSongDetailView: View {
         ZStack {
             PaperBackground()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    trailer
-                    titleBlock
-                    BrushDivider()
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 18)
-                    includesBlock
-                    Spacer(minLength: 24)
+            GeometryReader { geo in
+                if geo.size.width >= Self.twoPaneMinWidth {
+                    twoPane(in: geo.size)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            trailer(maxWidth: 230)
+                                .padding(.top, 16)
+                            details
+                        }
+                        .readableContentWidth()
+                    }
                 }
-                .readableContentWidth()
             }
         }
         .safeAreaInset(edge: .bottom) { buyBar }
@@ -45,13 +47,48 @@ struct PremiumSongDetailView: View {
         }
     }
 
+    // MARK: - Layout
+
+    /// Width at which the trailer moves beside the details: the unfolded iPhone Duo or an iPad.
+    /// A 9:16 trailer stacked above the text would otherwise fill the whole open screen.
+    private static let twoPaneMinWidth: CGFloat = 600
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            titleBlock
+            BrushDivider()
+                .padding(.horizontal, 24)
+                .padding(.vertical, 18)
+            includesBlock
+            Spacer(minLength: 24)
+        }
+    }
+
+    private func twoPane(in size: CGSize) -> some View {
+        // The open Duo is wider than tall, so size the trailer from the height (leaving
+        // room for its caption) and cap it so it never dominates the row.
+        let trailerWidth = min(320, max(160, (size.height - 60) * 9 / 16))
+        return HStack(alignment: .top, spacing: 8) {
+            trailer(maxWidth: trailerWidth)
+                .frame(width: size.width * 0.42)
+                .padding(.top, 16)
+
+            ScrollView {
+                details
+                    .frame(maxWidth: 560, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 12)
+    }
+
     // MARK: - Trailer
 
-    private var trailer: some View {
+    private func trailer(maxWidth: CGFloat) -> some View {
         VStack(spacing: 8) {
             LessonVideoPlayer(videoID: song.trailerVideoID)
                 .aspectRatio(9 / 16, contentMode: .fit)
-                .frame(maxWidth: 230)
+                .frame(maxWidth: maxWidth)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .shadow(color: Color.inkDark.opacity(0.18), radius: 12, y: 6)
 
@@ -61,7 +98,6 @@ struct PremiumSongDetailView: View {
                 .foregroundColor(Color.inkMuted)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 16)
     }
 
     // MARK: - Title
