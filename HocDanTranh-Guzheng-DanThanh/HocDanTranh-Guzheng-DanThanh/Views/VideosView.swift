@@ -13,6 +13,11 @@ struct VideoScreen: View {
         return repo.videos.filter { $0.category == cat }
     }
 
+    /// Premium songs sit above the list under "All" and "Songs".
+    private var showsPremium: Bool {
+        !PremiumSong.catalog.isEmpty && (selectedCategory == nil || selectedCategory == .songs)
+    }
+
     var availableCategories: [VideoCategory] {
         let existing = Set(repo.videos.map { $0.category })
         return VideoCategory.allCases.filter { existing.contains($0) }
@@ -31,6 +36,9 @@ struct VideoScreen: View {
 
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
+                            if showsPremium {
+                                PremiumSongShelf(songs: PremiumSong.catalog)
+                            }
                             content
                             loadMoreTrigger
                             Spacer(minLength: 20)
@@ -41,6 +49,9 @@ struct VideoScreen: View {
                 }
             }
             .navigationBarHidden(true)
+            .navigationDestination(for: PremiumSong.self) { song in
+                PremiumSongDetailView(song: song)
+            }
             .onAppear { if repo.videos.isEmpty { repo.fetch() } }
         }
     }
@@ -172,6 +183,8 @@ struct FeaturedVideoCard: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .clipped()
+                } else if loader.failed {
+                    VideoPlaceholder(source: item.source, compact: false)
                 } else {
                     ProgressView().tint(Color.inkMuted)
                 }
@@ -272,10 +285,14 @@ struct VideoCard: View {
                             .frame(width: 108, height: 68)
                             .cornerRadius(8)
                             .clipped()
+                    } else if loader.failed {
+                        VideoPlaceholder(source: item.source, compact: true)
                     } else {
                         ProgressView().tint(Color.inkMuted)
                     }
 
+                    // The placeholder already says which platform, so skip these overlays.
+                    if !loader.failed {
                     Circle()
                         .fill(Color.inkDark.opacity(0.45))
                         .frame(width: 28, height: 28)
@@ -299,6 +316,7 @@ struct VideoCard: View {
                             Spacer()
                         }
                         .padding(5)
+                    }
                     }
                 }
                 .frame(width: 108, height: 68)
@@ -405,4 +423,36 @@ private func openVideo(_ item: VideoItem) {
 
 #Preview {
     VideoScreen()
+}
+
+// MARK: - Placeholder when no cover image is available
+
+/// TikTok no longer exposes cover images, so TikTok cards show this instead.
+/// Compact (list card): icon + label centred. Featured: label only, kept clear of the
+/// featured card's own centred play button.
+private struct VideoPlaceholder: View {
+    let source: VideoSource
+    let compact: Bool
+
+    private var label: String { source == .tiktok ? "Video TikTok" : "Video YouTube" }
+
+    var body: some View {
+        Group {
+            if compact {
+                VStack(spacing: 4) {
+                    Image(systemName: "play.circle.fill")
+                        .font(.system(size: 22))
+                    Text(label)
+                        .font(.system(size: 11, weight: .semibold, design: .serif))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Text(label)
+                    .font(.system(size: 17, weight: .semibold, design: .serif))
+                    .padding(.top, 28)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .foregroundStyle(Color.inkMuted)
+    }
 }

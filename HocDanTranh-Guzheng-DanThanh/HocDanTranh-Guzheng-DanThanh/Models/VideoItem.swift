@@ -28,4 +28,7 @@ struct VideoItem: Identifiable {
     let category: VideoCategory
     let order: Int
     let isVisible: Bool
+    /// Durable cover image (Firestore `thumbnail`). TikTok's oEmbed stopped returning
+    /// `thumbnail_url`, and its CDN cover links expire, so TikTok items need this.
+    var thumbnailURL: String? = nil
 }

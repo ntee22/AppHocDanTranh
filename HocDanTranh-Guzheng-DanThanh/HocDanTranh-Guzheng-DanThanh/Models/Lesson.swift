@@ -203,15 +203,33 @@ extension Lesson {
                 funFact: "Lướt dây là kỹ thuật 'signature' của Guzheng mà không nhạc cụ nào khác tạo ra được y hệt! Trong tiếng Trung nó được gọi là 刮奏 (guā zòu) — nghe như tiếng mưa rào hay suối chảy vậy 🌊"
             ),
 
-            // MARK: Coming Soon (7–16) — 7 is free; 8–16 are the paid course
+            // MARK: 7 is free and released; 8–16 are the paid course
             // (`course_basic_1490k`) and stay "coming soon" while FeatureFlags.iapEnabled is false.
             Lesson(
                 lessonNumber: 7,
                 title: "Hướng dẫn Nụ Hồng Mong Manh",
                 subtitle: "Fragile Rose Bud — Song Tutorial",
-                thumbnailURL: "",
-                videoID: "",
-                isFree: true, duration: ""
+                thumbnailURL: "https://img.youtube.com/vi/00d3LChGHF4/maxresdefault.jpg",
+                videoID: "00d3LChGHF4",
+                isFree: true, duration: "20:00",
+                isYouTube: true, isPortrait: true,
+                description: "Bài hát đầu tiên của khóa học! Cô chia \"Nụ Hồng Mong Manh\" thành 3 phần để học từng phần, rồi ghép cả bài với nhạc nền.",
+                practiceTips: [
+                    "Nghe bài nhiều lần trước khi tập.",
+                    "Đọc tên nốt trước khi đánh.",
+                    "Tập từng hàng rồi mới ghép cả bài.",
+                    "Mở beat và đọc nốt theo để biết sai chỗ nào.",
+                    "Tập chậm rồi về dần đúng tốc độ.",
+                    "Dùng bộ móng tốt để giảm tiếng lạch cạch."
+                ],
+                whatYoullLearn: [
+                    "Chia bài làm 3 phần để học từng phần",
+                    "Dấu lặp lại, và khung 1 / khung 2",
+                    "Lướt dây quãng ngắn, rung nhẹ",
+                    "Đánh nhiều nốt đều trên một dây, nhịp nghỉ",
+                    "Ghép bài với nhạc nền"
+                ],
+                funFact: "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹"
             ),
             Lesson(
                 lessonNumber: 8,
