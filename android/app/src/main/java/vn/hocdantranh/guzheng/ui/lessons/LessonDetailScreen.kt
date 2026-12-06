@@ -46,6 +46,7 @@ import vn.hocdantranh.guzheng.ui.billing.CoursePurchaseCard
 import vn.hocdantranh.guzheng.ui.components.BrushDivider
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.readableContentWidth
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** Fixed player height, as on iOS — the recorded orientation does not change it. */
@@ -91,7 +92,7 @@ fun LessonDetailScreen(
     Box(modifier.fillMaxSize()) {
         PaperBackground()
 
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.readableContentWidth()) {
             DetailTopBar(lesson = lesson, onBack = onBack)
 
             LazyColumn(Modifier.fillMaxSize()) {

@@ -37,16 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import vn.hocdantranh.guzheng.R
+import vn.hocdantranh.guzheng.data.premium.PremiumCatalog
+import vn.hocdantranh.guzheng.data.premium.PremiumSong
 import vn.hocdantranh.guzheng.data.video.VideoCategory
 import vn.hocdantranh.guzheng.data.video.VideoItem
 import vn.hocdantranh.guzheng.ui.components.InkSeal
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.readableContentWidth
+import vn.hocdantranh.guzheng.ui.premium.PremiumSongShelf
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** Binds the ViewModel and hands a tapped video to whichever app owns it. */
 @Composable
-fun VideoRoute() {
+fun VideoRoute(onPremiumClick: (PremiumSong) -> Unit = {}) {
     val context = LocalContext.current
     val viewModel: VideoViewModel = viewModel(factory = VideoViewModel.factory())
     val state by viewModel.uiState.collectAsState()
@@ -64,6 +68,8 @@ fun VideoRoute() {
             }
         },
         onLoadMore = viewModel::loadMore,
+        premiumSongs = PremiumCatalog.songs,
+        onPremiumClick = onPremiumClick,
     )
 }
 
@@ -73,18 +79,27 @@ fun VideoScreen(
     onCategorySelected: (VideoCategory?) -> Unit,
     onVideoClick: (VideoItem) -> Unit,
     onLoadMore: () -> Unit,
+    premiumSongs: List<PremiumSong> = emptyList(),
+    onPremiumClick: (PremiumSong) -> Unit = {},
 ) {
+    // Premium songs sit above the list under "All" and "Songs", as on iOS.
+    val showPremium = premiumSongs.isNotEmpty() &&
+        (state.selectedCategory == null || state.selectedCategory == VideoCategory.SONGS)
+    val premiumHeader: (@Composable () -> Unit)? = if (showPremium) {
+        { PremiumSongShelf(premiumSongs, onPremiumClick) }
+    } else null
+
     Box(Modifier.fillMaxSize()) {
         PaperBackground()
 
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.readableContentWidth()) {
             Header()
 
             if (state.availableCategories.isNotEmpty()) {
                 Chips(state, onCategorySelected)
             }
 
-            Content(state, onVideoClick, onLoadMore)
+            Content(state, onVideoClick, onLoadMore, premiumHeader)
         }
     }
 }
@@ -158,15 +173,18 @@ private fun Content(
     state: VideoUiState,
     onVideoClick: (VideoItem) -> Unit,
     onLoadMore: () -> Unit,
+    premiumHeader: (@Composable () -> Unit)?,
 ) {
     val listState = rememberLazyListState()
+    // The shelf is item 0 when shown, so the list's last index sits one further on.
+    val headerCount = if (premiumHeader != null) 1 else 0
 
     // Page in as the last card comes into view, replacing the iOS 1px trigger spacer.
-    val shouldLoadMore by remember {
+    val shouldLoadMore by remember(headerCount, state.filtered.size) {
         derivedStateOf {
             val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
                 ?: return@derivedStateOf false
-            last >= state.filtered.size - 1
+            last >= state.filtered.size - 1 + headerCount
         }
     }
     LaunchedEffect(listState, state.hasMore) {
@@ -179,15 +197,17 @@ private fun Content(
                 Modifier.padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                premiumHeader?.invoke()
                 repeat(3) { SkeletonCard() }
             }
         }
 
         state.filtered.isEmpty() -> {
+            premiumHeader?.let { Box(Modifier.padding(horizontal = 18.dp)) { it() } }
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = 60.dp),
+                    .padding(top = if (premiumHeader != null) 12.dp else 60.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -208,6 +228,9 @@ private fun Content(
                 contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (premiumHeader != null) {
+                    item(key = "premium_shelf") { premiumHeader() }
+                }
                 itemsIndexed(state.filtered, key = { _, item -> item.id }) { index, item ->
                     if (index == 0) {
                         FeaturedVideoCard(item) { onVideoClick(item) }

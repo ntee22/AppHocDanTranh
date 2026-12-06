@@ -35,6 +35,11 @@ data class VideoItem(
     val source: VideoSource,
     val category: VideoCategory,
     val order: Int,
+    /**
+     * Durable cover image (Firestore `thumbnail`). TikTok's oembed stopped returning
+     * `thumbnail_url`, and its CDN cover links expire, so TikTok items need this.
+     */
+    val thumbnailUrl: String? = null,
 )
 
 /**
@@ -61,5 +66,6 @@ fun videoFromFields(id: String, fields: Map<String, Any?>): VideoItem? {
         source = source,
         category = category,
         order = order,
+        thumbnailUrl = (fields["thumbnail"] as? String)?.takeIf { it.isNotBlank() },
     )
 }

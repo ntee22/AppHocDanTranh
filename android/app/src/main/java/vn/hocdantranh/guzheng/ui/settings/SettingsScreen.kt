@@ -62,6 +62,7 @@ import vn.hocdantranh.guzheng.data.prefs.AppPrefs
 import vn.hocdantranh.guzheng.ui.components.InkSeal
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.readableContentWidth
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** Brand colours for the social rows — deliberately off-palette, as on iOS. */
@@ -118,7 +119,7 @@ fun SettingsScreen(
 
         Column(
             Modifier
-                .fillMaxSize()
+                .readableContentWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 110.dp)
         ) {

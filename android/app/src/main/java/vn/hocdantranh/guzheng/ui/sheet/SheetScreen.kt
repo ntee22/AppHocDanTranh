@@ -46,6 +46,7 @@ import vn.hocdantranh.guzheng.data.sheet.SheetItem
 import vn.hocdantranh.guzheng.ui.components.InkSeal
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.readableContentWidth
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** Binds the ViewModel and reports a tapped sheet to the navigation host. */
@@ -73,7 +74,7 @@ fun SheetScreen(
     Box(Modifier.fillMaxSize()) {
         PaperBackground()
 
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.readableContentWidth()) {
             Header()
             SearchBar(query = state.query, onQueryChange = onQueryChange)
             Content(state = state, onSheetClick = onSheetClick, onRetry = onRetry)

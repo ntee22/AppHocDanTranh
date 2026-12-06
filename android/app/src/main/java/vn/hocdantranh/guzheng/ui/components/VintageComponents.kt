@@ -2,10 +2,14 @@ package vn.hocdantranh.guzheng.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +30,19 @@ import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** The seal's character colour — iOS `Color(hex: "F5E8D0")`, a shade lighter than [VintageColors.paper]. */
 private val SealInk = Color(0xFFF5E8D0)
+
+/**
+ * Full height, centred, at most [max] wide. Port of iOS `readableContentWidth()`.
+ *
+ * On an unfolded foldable or a tablet the window is ~840dp+, and lines of text or rows of
+ * cards stretched across all of it are hard to read. The paper background stays full-bleed;
+ * only the content column is held to a comfortable measure.
+ */
+fun Modifier.readableContentWidth(max: Dp = 700.dp): Modifier =
+    this.fillMaxHeight()
+        .fillMaxWidth()
+        .wrapContentWidth(Alignment.CenterHorizontally)
+        .widthIn(max = max)
 
 /**
  * Full-screen vintage paper ground with warm corner vignettes.

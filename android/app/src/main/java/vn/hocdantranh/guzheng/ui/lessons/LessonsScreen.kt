@@ -49,6 +49,7 @@ import vn.hocdantranh.guzheng.data.lesson.Lesson
 import vn.hocdantranh.guzheng.ui.components.InkSeal
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.readableContentWidth
 import vn.hocdantranh.guzheng.ui.components.PlumBranch
 import vn.hocdantranh.guzheng.ui.components.ScrollEndMark
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
@@ -85,7 +86,7 @@ fun LessonsScreen(
     Box(modifier.fillMaxSize()) {
         PaperBackground()
 
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.readableContentWidth()) {
             item { Masthead() }
             item { ProgressCard(state = state, onNextClick = onLessonClick) }
             item { SectionHeader() }

@@ -39,6 +39,14 @@ const val LESSON_DETAIL_ROUTE = "lessons/{$ARG_LESSON_NUMBER}"
 
 fun lessonDetailRoute(lessonNumber: Int): String = "lessons/$lessonNumber"
 
+/** Argument name for the premium song the detail screen shows. */
+const val ARG_PREMIUM_SONG_ID = "songId"
+
+/** Pushed inside the Video tab, keeping the bottom bar like iOS's NavigationStack push. */
+const val PREMIUM_DETAIL_ROUTE = "video/premium/{$ARG_PREMIUM_SONG_ID}"
+
+fun premiumDetailRoute(songId: String): String = "video/premium/$songId"
+
 /** Argument names for the sheet viewer and its page zoom. */
 const val ARG_SHEET_ID = "sheetId"
 const val ARG_PAGE_INDEX = "pageIndex"

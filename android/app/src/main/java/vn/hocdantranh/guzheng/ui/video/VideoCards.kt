@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,15 +54,66 @@ import vn.hocdantranh.guzheng.data.video.VideoItem
 import vn.hocdantranh.guzheng.data.video.VideoSource
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
-/** TikTok resolution is a suspending oembed call, so the URL arrives after composition. */
+/** Where a card's cover stands: still resolving, found, or there is none to show. */
+private sealed interface Thumbnail {
+    data object Loading : Thumbnail
+    data class Ready(val url: String) : Thumbnail
+    data object Missing : Thumbnail
+}
+
+/** Resolution suspends, so the cover arrives after composition. */
 @Composable
-private fun rememberThumbnailUrl(
+private fun rememberThumbnail(
     item: VideoItem,
     resolver: ThumbnailResolver = DefaultThumbnailResolver,
-): String? {
-    var url by remember(item.id) { mutableStateOf<String?>(null) }
-    LaunchedEffect(item.id) { url = resolver.resolve(item) }
-    return url
+): Thumbnail {
+    var state by remember(item.id) { mutableStateOf<Thumbnail>(Thumbnail.Loading) }
+    LaunchedEffect(item.id) {
+        state = resolver.resolve(item)?.let { Thumbnail.Ready(it) } ?: Thumbnail.Missing
+    }
+    return state
+}
+
+/**
+ * Shown when a video has no cover (every TikTok item, since TikTok stopped exposing them).
+ * [compact] is the list card: icon + label centred. Otherwise the featured tile: label only,
+ * kept clear of that tile's own centred play button.
+ */
+@Composable
+private fun VideoPlaceholder(item: VideoItem, compact: Boolean, modifier: Modifier = Modifier) {
+    val label = "Video ${item.platformLabel}"
+    if (compact) {
+        Column(
+            modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                Icons.Filled.PlayCircle,
+                contentDescription = null,
+                tint = VintageColors.inkMuted,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = label,
+                color = VintageColors.inkMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = FontFamily.Serif,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    } else {
+        Box(modifier.fillMaxSize().padding(top = 24.dp), contentAlignment = Alignment.TopCenter) {
+            Text(
+                text = label,
+                color = VintageColors.inkMuted,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = FontFamily.Serif,
+            )
+        }
+    }
 }
 
 private val VideoItem.platformLabel: String
@@ -100,12 +152,16 @@ fun FeaturedVideoCard(item: VideoItem, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .semantics { contentDescription = "$playLabel: ${item.title}" }
     ) {
-        AsyncImage(
-            model = rememberThumbnailUrl(item),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
+        when (val thumb = rememberThumbnail(item)) {
+            is Thumbnail.Ready -> AsyncImage(
+                model = thumb.url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Thumbnail.Missing -> VideoPlaceholder(item, compact = false)
+            Thumbnail.Loading -> Unit
+        }
 
         Box(
             Modifier
@@ -189,12 +245,19 @@ fun VideoCard(item: VideoItem, onClick: () -> Unit) {
                 .clip(RoundedCornerShape(8.dp))
                 .background(VintageColors.woodSoft.copy(alpha = 0.5f))
         ) {
-            AsyncImage(
-                model = rememberThumbnailUrl(item),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            val thumb = rememberThumbnail(item)
+            if (thumb is Thumbnail.Ready) {
+                AsyncImage(
+                    model = thumb.url,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            // The placeholder already names the platform, so it replaces the play disc and badge.
+            if (thumb is Thumbnail.Missing) {
+                VideoPlaceholder(item, compact = true)
+            } else {
             Box(
                 Modifier
                     .align(Alignment.Center)
@@ -222,6 +285,7 @@ fun VideoCard(item: VideoItem, onClick: () -> Unit) {
                     .background(item.platformColor.copy(alpha = 0.85f))
                     .padding(horizontal = 5.dp, vertical = 2.dp),
             )
+            }
         }
 
         Column(

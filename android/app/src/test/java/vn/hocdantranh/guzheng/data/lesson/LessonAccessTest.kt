@@ -62,8 +62,8 @@ class LessonAccessTest {
     }
 
     @Test
-    fun `today lessons seven to sixteen all read coming soon`() {
-        LessonCatalog.lessons.filter { it.lessonNumber >= 7 }.forEach { l ->
+    fun `today lessons eight to sixteen all read coming soon`() {
+        LessonCatalog.lessons.filter { it.lessonNumber >= 8 }.forEach { l ->
             assertEquals(LessonAccess.COMING_SOON, LessonAccess.resolve(l, FeatureFlags.IAP_ENABLED, false))
         }
     }

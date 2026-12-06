@@ -27,8 +27,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import vn.hocdantranh.guzheng.data.premium.PremiumCatalog
 import vn.hocdantranh.guzheng.ui.lessons.LessonDetailRoute
 import vn.hocdantranh.guzheng.ui.lessons.LessonsRoute
+import vn.hocdantranh.guzheng.ui.premium.PremiumSongDetailScreen
 import vn.hocdantranh.guzheng.ui.settings.SettingsTabRoute
 import vn.hocdantranh.guzheng.ui.sheet.SheetPageZoomScreen
 import vn.hocdantranh.guzheng.ui.sheet.SheetRoute
@@ -116,7 +118,21 @@ fun MainScaffold() {
             }
 
             composable(Destination.VIDEO.route) {
-                VideoRoute()
+                VideoRoute(
+                    onPremiumClick = { song -> navController.navigate(premiumDetailRoute(song.id)) }
+                )
+            }
+
+            composable(
+                route = PREMIUM_DETAIL_ROUTE,
+                arguments = listOf(navArgument(ARG_PREMIUM_SONG_ID) { type = NavType.StringType }),
+            ) { entry ->
+                val song = entry.arguments?.getString(ARG_PREMIUM_SONG_ID)?.let(PremiumCatalog::byId)
+                // An unknown id (stale deep link): pop rather than show an empty screen.
+                LaunchedEffect(song) { if (song == null) navController.popBackStack() }
+                if (song != null) {
+                    PremiumSongDetailScreen(song = song, onBack = { navController.popBackStack() })
+                }
             }
 
             composable(Destination.SHEET.route) {

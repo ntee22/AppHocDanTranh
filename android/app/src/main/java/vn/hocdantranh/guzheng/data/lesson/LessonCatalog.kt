@@ -7,8 +7,8 @@ package vn.hocdantranh.guzheng.data.lesson
  * English title and the surrounding chrome is what gets localized. Translating the bodies
  * would mean inventing English copy that has no iOS counterpart.
  *
- * Lessons 1–6 are free and stream from YouTube. Lessons 7–16 are unreleased: they carry no
- * video ID, so they show the "coming soon" card. Lesson 7 will be free; 8–16 belong to the
+ * Lessons 1–7 are free and stream from YouTube. Lessons 8–16 are unreleased: they carry no
+ * video ID, so they show the "coming soon" card. They belong to the
  * paid course (`course_basic_1490k`) and stay "coming soon" until [FeatureFlags.IAP_ENABLED]
  * is on — see [LessonAccess].
  */
@@ -153,15 +153,33 @@ object LessonCatalog {
             funFact = "Lướt dây là kỹ thuật 'signature' của Guzheng mà không nhạc cụ nào khác tạo ra được y hệt! Trong tiếng Trung nó được gọi là 刮奏 (guā zòu) — nghe như tiếng mưa rào hay suối chảy vậy 🌊"
         ),
 
-        // ---- Coming soon (7–16). 7 is free; 8–16 are the paid course. ----
+        // ---- 7 is free and released; 8–16 are the paid course, still coming soon. ----
         Lesson(
             lessonNumber = 7,
             title = "Hướng dẫn Nụ Hồng Mong Manh",
             subtitle = "Fragile Rose Bud — Song Tutorial",
-            thumbnailUrl = "",
-            videoId = "",
+            thumbnailUrl = "https://img.youtube.com/vi/00d3LChGHF4/maxresdefault.jpg",
+            videoId = "00d3LChGHF4",
             isFree = true,
-            duration = "",
+            duration = "20:00",
+            isYouTube = true,
+            description = "Bài hát đầu tiên của khóa học! Cô chia \"Nụ Hồng Mong Manh\" thành 3 phần để học từng phần, rồi ghép cả bài với nhạc nền.",
+            practiceTips = listOf(
+                "Nghe bài nhiều lần trước khi tập.",
+                "Đọc tên nốt trước khi đánh.",
+                "Tập từng hàng rồi mới ghép cả bài.",
+                "Mở beat và đọc nốt theo để biết sai chỗ nào.",
+                "Tập chậm rồi về dần đúng tốc độ.",
+                "Dùng bộ móng tốt để giảm tiếng lạch cạch."
+            ),
+            whatYoullLearn = listOf(
+                "Chia bài làm 3 phần để học từng phần",
+                "Dấu lặp lại, và khung 1 / khung 2",
+                "Lướt dây quãng ngắn, rung nhẹ",
+                "Đánh nhiều nốt đều trên một dây, nhịp nghỉ",
+                "Ghép bài với nhạc nền"
+            ),
+            funFact = "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹"
         ),
         Lesson(
             lessonNumber = 8,

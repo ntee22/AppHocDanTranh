@@ -1,6 +1,7 @@
 package vn.hocdantranh.guzheng.data.video
 
 import org.junit.Assert.assertEquals
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -39,6 +40,33 @@ class VideoThumbnailsTest {
         assertEquals(
             "https://img.youtube.com/vi/VGqJwQPjA3g/mqdefault.jpg",
             youTubeThumbnailUrl("VGqJwQPjA3g"),
+        )
+    }
+
+    private fun item(source: VideoSource, url: String, thumbnail: String? = null) = VideoItem(
+        id = "id", title = "t", url = url, source = source,
+        category = VideoCategory.SONGS, order = 0, thumbnailUrl = thumbnail,
+    )
+
+    @Test
+    fun `a tiktok item without a stored thumbnail has no cover`() = runBlocking {
+        assertNull(DefaultThumbnailResolver.resolve(item(VideoSource.TIKTOK, "https://www.tiktok.com/@a/video/1")))
+    }
+
+    @Test
+    fun `a stored thumbnail wins over the derived one`() = runBlocking {
+        val stored = "https://example.com/cover.jpg"
+        assertEquals(
+            stored,
+            DefaultThumbnailResolver.resolve(item(VideoSource.YOUTUBE, "https://youtu.be/VGqJwQPjA3g", stored)),
+        )
+    }
+
+    @Test
+    fun `a youtube item derives its cover from the url`() = runBlocking {
+        assertEquals(
+            "https://img.youtube.com/vi/VGqJwQPjA3g/mqdefault.jpg",
+            DefaultThumbnailResolver.resolve(item(VideoSource.YOUTUBE, "https://youtu.be/VGqJwQPjA3g")),
         )
     }
 }

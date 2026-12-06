@@ -40,6 +40,13 @@ class VideoItemTest {
     }
 
     @Test
+    fun `reads a stored thumbnail and ignores a blank one`() {
+        val withCover = fields() + ("thumbnail" to "https://example.com/c.jpg")
+        assertEquals("https://example.com/c.jpg", videoFromFields("id", withCover)?.thumbnailUrl)
+        assertEquals(null, videoFromFields("id", fields() + ("thumbnail" to " "))?.thumbnailUrl)
+    }
+
+    @Test
     fun `treats a missing isVisible as visible`() {
         assertEquals(VideoCategory.SONGS, videoFromFields("id", fields(isVisible = null))?.category)
     }

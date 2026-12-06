@@ -26,8 +26,8 @@ class LessonCatalogTest {
     }
 
     @Test
-    fun `only the first six are released`() {
-        assertEquals((1..6).toList(), lessons.filter { it.isReleased }.map { it.lessonNumber })
+    fun `only the first seven are released`() {
+        assertEquals((1..7).toList(), lessons.filter { it.isReleased }.map { it.lessonNumber })
     }
 
     @Test

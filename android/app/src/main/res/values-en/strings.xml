@@ -55,6 +55,13 @@
     <string name="video_empty">No videos yet 🎬</string>
     <string name="video_play">Play video</string>
     <string name="video_open_failed">Couldn\'t open the video</string>
+    <string name="premium_shelf_title">Full song tutorials</string>
+    <string name="premium_view_details">View details</string>
+    <string name="premium_trailer_caption">Free trailer · full version in the app</string>
+    <string name="premium_includes">What you get</string>
+    <string name="premium_coming_soon">Coming soon</string>
+    <string name="premium_unlock">Unlock this song</string>
+    <string name="premium_buy_once">Buy once, watch forever</string>
     <!-- Sheet tab -->
     <string name="sheet_overline">樂譜 · Sheet Music</string>
     <string name="sheet_header_title">"Sheet "</string>

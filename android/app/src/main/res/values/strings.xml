@@ -66,6 +66,13 @@
     <string name="video_empty">Chưa có video nào 🎬</string>
     <string name="video_play">Phát video</string>
     <string name="video_open_failed">Không mở được video</string>
+    <string name="premium_shelf_title">Bài hát độc quyền</string>
+    <string name="premium_view_details">Xem chi tiết</string>
+    <string name="premium_trailer_caption">Trailer miễn phí · bản full chỉ có trên app</string>
+    <string name="premium_includes">Gói bao gồm</string>
+    <string name="premium_coming_soon">Sắp mở bán</string>
+    <string name="premium_unlock">Mở khóa bài hát</string>
+    <string name="premium_buy_once">Mua một lần, xem mãi mãi</string>
     <!-- Sheet tab -->
     <string name="sheet_overline">樂譜 · Sheet Nhạc</string>
     <string name="sheet_header_title">"Sheet "</string>
