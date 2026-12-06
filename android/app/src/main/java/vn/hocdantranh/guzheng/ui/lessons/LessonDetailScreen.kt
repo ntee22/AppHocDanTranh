@@ -4,17 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
@@ -35,6 +39,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,11 +51,9 @@ import vn.hocdantranh.guzheng.ui.billing.CoursePurchaseCard
 import vn.hocdantranh.guzheng.ui.components.BrushDivider
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.TwoPaneMinWidth
 import vn.hocdantranh.guzheng.ui.components.readableContentWidth
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
-
-/** Fixed player height, as on iOS — the recorded orientation does not change it. */
-private val PlayerHeight = 200.dp
 
 /**
  * Lesson detail wired to the view model. Records the lesson as opened on first composition,
@@ -92,31 +95,94 @@ fun LessonDetailScreen(
     Box(modifier.fillMaxSize()) {
         PaperBackground()
 
-        Column(Modifier.readableContentWidth()) {
-            DetailTopBar(lesson = lesson, onBack = onBack)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (maxWidth >= TwoPaneMinWidth) {
+                // Side by side: the video and its status on the left, the lesson text
+                // scrolling on its own on the right.
+                Column(Modifier.fillMaxSize()) {
+                    DetailTopBar(lesson = lesson, onBack = onBack)
 
-            LazyColumn(Modifier.fillMaxSize()) {
-                item {
-                    if (access.isPlayable) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(PlayerHeight)
-                                .background(Color.Black)
-                        ) {
-                            videoContent(lesson)
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                            .padding(top = 8.dp, bottom = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    ) {
+                        Column(Modifier.weight(0.55f).fillMaxHeight()) {
+                            if (access.isPlayable) {
+                                // Width-first 16:9; falls back to the height when the open
+                                // screen is too short, so the player never overflows.
+                                Box(
+                                    Modifier
+                                        .weight(1f, fill = false)
+                                        // No fillMaxWidth: it would pin the width and stop
+                                        // aspectRatio from falling back to the height.
+                                        .aspectRatio(16f / 9f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color.Black)
+                                ) {
+                                    videoContent(lesson)
+                                }
+                            } else {
+                                Column(
+                                    Modifier
+                                        .weight(1f, fill = false)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    LockedOrComingSoon(access)
+                                }
+                            }
+                            StatusLine(lesson, access)
                         }
-                    } else if (access == LessonAccess.LOCKED) {
-                        // Unreachable while FeatureFlags.IAP_ENABLED is false — resolve()
-                        // never returns LOCKED then.
-                        CoursePurchaseCard()
-                    } else {
-                        ComingSoonCard()
+
+                        Column(
+                            Modifier
+                                .weight(0.45f)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            DetailBody(lesson, access, showStatusLine = false, horizontalPadding = 0.dp)
+                        }
                     }
                 }
-                item { DetailBody(lesson, access) }
+            } else {
+                Column(Modifier.readableContentWidth()) {
+                    DetailTopBar(lesson = lesson, onBack = onBack)
+
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        item {
+                            if (access.isPlayable) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(16f / 9f)
+                                        .background(Color.Black)
+                                ) {
+                                    videoContent(lesson)
+                                }
+                            } else {
+                                LockedOrComingSoon(access)
+                            }
+                        }
+                        item { DetailBody(lesson, access) }
+                    }
+                }
             }
         }
+    }
+}
+
+/** What takes the player's place when the lesson cannot be played. */
+@Composable
+private fun LockedOrComingSoon(access: LessonAccess) {
+    if (access == LessonAccess.LOCKED) {
+        // Unreachable while FeatureFlags.IAP_ENABLED is false — resolve()
+        // never returns LOCKED then.
+        CoursePurchaseCard()
+    } else {
+        ComingSoonCard()
     }
 }
 
@@ -208,7 +274,12 @@ private fun ComingSoonCard() {
 // ---- Body ----
 
 @Composable
-private fun DetailBody(lesson: Lesson, access: LessonAccess) {
+private fun DetailBody(
+    lesson: Lesson,
+    access: LessonAccess,
+    showStatusLine: Boolean = true,
+    horizontalPadding: Dp = 24.dp,
+) {
     val context = LocalContext.current
 
     val description = lesson.description.ifBlank {
@@ -224,14 +295,15 @@ private fun DetailBody(lesson: Lesson, access: LessonAccess) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = horizontalPadding)
             .padding(bottom = 32.dp)
     ) {
-        StatusLine(lesson, access)
+        if (showStatusLine) StatusLine(lesson, access)
 
         Text(
             text = lesson.title,
-            modifier = Modifier.padding(top = 6.dp),
+            // In two-pane the status line sits under the video, so the title leads.
+            modifier = Modifier.padding(top = if (showStatusLine) 6.dp else 20.dp),
             color = VintageColors.inkDark,
             fontFamily = FontFamily.Serif,
             fontWeight = FontWeight.Medium,

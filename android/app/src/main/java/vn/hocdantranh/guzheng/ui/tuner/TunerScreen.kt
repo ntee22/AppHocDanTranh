@@ -33,13 +33,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -84,6 +87,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -105,6 +109,7 @@ import vn.hocdantranh.guzheng.tuner.guzhengString
 import vn.hocdantranh.guzheng.ui.components.InkSeal
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.TwoPaneMinWidth
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 // Off-palette colours the iOS tuner hard-codes.
@@ -230,64 +235,39 @@ fun TunerScreen(
     Box(modifier.fillMaxSize()) {
         PaperBackground()
 
-        Column(
+        BoxWithConstraints(
             Modifier
                 .fillMaxSize()
                 .blur(blur.dp)
         ) {
-            Header(isSounding = state.isSounding, onHelp = onHelp)
-
-            if (hasMic) {
-                ActiveStringCard(state)
+            if (maxWidth >= TwoPaneMinWidth) {
+                // Side by side: the meter stays put on the left while the 21 strings
+                // scroll on their own on the right.
+                Row(Modifier.fillMaxSize().padding(top = 32.dp)) {
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            Modifier
+                                .widthIn(max = 420.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(vertical = 16.dp)
+                        ) {
+                            Header(isSounding = state.isSounding, onHelp = onHelp, topPadding = 0.dp)
+                            MeterOrPermission(state, hasMic, onGrantMic)
+                        }
+                    }
+                    Column(Modifier.weight(1f).fillMaxHeight().padding(top = 16.dp)) {
+                        StringListPane(state.activeStringId, onStringTap)
+                    }
+                }
             } else {
-                MicPermissionCard(onGrantMic)
-            }
-
-            // ── String list header ──
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OverlineLabel(text = stringResource(R.string.tuner_strings_overline))
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.tuner_high_marker),
-                    color = VintageColors.inkMuted.copy(alpha = 0.7f),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-
-            StringList(
-                activeStringId = state.activeStringId,
-                onStringTap = onStringTap,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 24.dp),
-            )
-
-            // ── Legend ──
-            Row(
-                Modifier
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 6.dp, bottom = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(width = 18.dp, height = 2.5.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(StringGreen)
-                )
-                Text(
-                    text = stringResource(R.string.tuner_legend),
-                    color = VintageColors.inkMuted,
-                    fontSize = 10.sp,
-                )
+                Column(Modifier.fillMaxSize()) {
+                    Header(isSounding = state.isSounding, onHelp = onHelp)
+                    MeterOrPermission(state, hasMic, onGrantMic)
+                    StringListPane(state.activeStringId, onStringTap)
+                }
             }
         }
 
@@ -305,16 +285,76 @@ fun TunerScreen(
     }
 }
 
+@Composable
+private fun MeterOrPermission(state: TunerState, hasMic: Boolean, onGrantMic: () -> Unit) {
+    if (hasMic) {
+        ActiveStringCard(state)
+    } else {
+        MicPermissionCard(onGrantMic)
+    }
+}
+
+/** List header, the 21 strings (filling the remaining height) and the legend. */
+@Composable
+private fun ColumnScope.StringListPane(activeStringId: Int, onStringTap: (Int) -> Unit) {
+    // ── String list header ──
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OverlineLabel(text = stringResource(R.string.tuner_strings_overline))
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = stringResource(R.string.tuner_high_marker),
+            color = VintageColors.inkMuted.copy(alpha = 0.7f),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+
+    StringList(
+        activeStringId = activeStringId,
+        onStringTap = onStringTap,
+        modifier = Modifier
+            .weight(1f)
+            .padding(horizontal = 24.dp),
+    )
+
+    // ── Legend ──
+    Row(
+        Modifier
+            .padding(horizontal = 24.dp)
+            .padding(top = 6.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(width = 18.dp, height = 2.5.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(StringGreen)
+        )
+        Text(
+            text = stringResource(R.string.tuner_legend),
+            color = VintageColors.inkMuted,
+            fontSize = 10.sp,
+        )
+    }
+}
+
 // ── Header ──
 
 @Composable
-private fun Header(isSounding: Boolean, onHelp: () -> Unit) {
+private fun Header(isSounding: Boolean, onHelp: () -> Unit, topPadding: Dp = 56.dp) {
     val narrow = LocalConfiguration.current.screenWidthDp < 360
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
-            .padding(top = 56.dp, bottom = 10.dp),
+            .padding(top = topPadding, bottom = 10.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

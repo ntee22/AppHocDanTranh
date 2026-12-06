@@ -32,6 +32,12 @@ import vn.hocdantranh.guzheng.ui.theme.VintageColors
 private val SealInk = Color(0xFFF5E8D0)
 
 /**
+ * Window width from which detail screens switch to a two-pane layout: an unfolded
+ * foldable or a tablet. Below it every screen keeps its single-column phone layout.
+ */
+val TwoPaneMinWidth: Dp = 600.dp
+
+/**
  * Full height, centred, at most [max] wide. Port of iOS `readableContentWidth()`.
  *
  * On an unfolded foldable or a tablet the window is ~840dp+, and lines of text or rows of

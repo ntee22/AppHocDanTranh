@@ -48,11 +48,9 @@ import vn.hocdantranh.guzheng.data.premium.PremiumSong
 import vn.hocdantranh.guzheng.ui.components.BrushDivider
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.TwoPaneMinWidth
 import vn.hocdantranh.guzheng.ui.lessons.YouTubeLessonPlayer
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
-
-/** Width at which the trailer moves beside the details: an unfolded foldable or a tablet. */
-private val TwoPaneMinWidth: Dp = 600.dp
 
 /**
  * Detail for a paid song: free trailer, what's included, and the buy bar.

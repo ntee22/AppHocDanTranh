@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,6 +43,7 @@ import vn.hocdantranh.guzheng.data.sheet.SheetItem
 import vn.hocdantranh.guzheng.data.sheet.directImageUrl
 import vn.hocdantranh.guzheng.ui.components.BrushDivider
 import vn.hocdantranh.guzheng.ui.components.PaperBackground
+import vn.hocdantranh.guzheng.ui.components.TwoPaneMinWidth
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** All pages of one sheet, stacked vertically. Tapping a page opens the zoom screen. */
@@ -96,28 +99,59 @@ fun SheetViewerScreen(
                     .padding(bottom = 8.dp)
             )
 
-            LazyColumn(
-                contentPadding = PaddingValues(bottom = 40.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    Text(
-                        text = stringResource(R.string.sheet_viewer_hint),
-                        color = VintageColors.inkMuted.copy(alpha = 0.6f),
-                        fontSize = 11.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 4.dp),
-                    )
-                }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val twoUp = maxWidth >= TwoPaneMinWidth
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 40.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (twoUp) 16.dp else 8.dp),
+                ) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.sheet_viewer_hint),
+                            color = VintageColors.inkMuted.copy(alpha = 0.6f),
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 4.dp),
+                        )
+                    }
 
-                itemsIndexed(sheet.pages) { index, page ->
-                    SheetPage(
-                        url = page,
-                        pageNumber = index + 1,
-                        onClick = { onPageClick(index) },
-                    )
+                    if (twoUp) {
+                        // Open book: pages 1–2, 3–4, … side by side; an odd last page keeps
+                        // the left slot and leaves the right one empty.
+                        itemsIndexed(sheet.pages.chunked(2)) { spread, pair ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                pair.forEachIndexed { offset, page ->
+                                    val index = spread * 2 + offset
+                                    SheetPage(
+                                        url = page,
+                                        pageNumber = index + 1,
+                                        onClick = { onPageClick(index) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    } else {
+                        itemsIndexed(sheet.pages) { index, page ->
+                            SheetPage(
+                                url = page,
+                                pageNumber = index + 1,
+                                onClick = { onPageClick(index) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -125,15 +159,14 @@ fun SheetViewerScreen(
 }
 
 @Composable
-private fun SheetPage(url: String, pageNumber: Int, onClick: () -> Unit) {
+private fun SheetPage(url: String, pageNumber: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SubcomposeAsyncImage(
         // Raw Drive links serve an HTML page, not bytes — always rewrite first.
         model = directImageUrl(url),
         contentDescription = stringResource(R.string.sheet_page_number, pageNumber),
+        // Fills the slot's width at the page's own aspect ratio.
         contentScale = ContentScale.FillWidth,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+        modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
         loading = {
