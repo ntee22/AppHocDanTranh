@@ -25,6 +25,6 @@ enum FeatureFlags {
     #if DEBUG
     static let iapEnabled = true
     #else
-    static let iapEnabled = false
+    static let iapEnabled = true   // 1.4.0: first build that sells the Su Thanh Hoa premium song
     #endif
 }
