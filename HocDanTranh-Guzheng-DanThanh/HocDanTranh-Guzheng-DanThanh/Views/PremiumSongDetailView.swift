@@ -2,8 +2,8 @@
 //  PremiumSongDetailView.swift
 //  Dan Thanh Guzheng
 //
-//  Detail for a paid song: free trailer up top, what's included, and the buy button.
-//  Buy bar states: coming soon (flag off) → price → "watch" once purchased.
+//  Detail for a paid song. Not purchased: free trailer, what's included, buy bar.
+//  Purchased: the full video replaces the trailer, the beat sits under it, the buy bar goes away.
 //
 
 import SwiftUI
@@ -15,7 +15,6 @@ struct PremiumSongDetailView: View {
     private var isEnglish: Bool { appLanguage == "en" }
 
     @ObservedObject private var payment = PaymentManager.shared
-    @State private var showPlayer = false
     @State private var errorMessage: String?
 
     /// Selling turns on with the IAP flag; until then the button only says "coming soon".
@@ -33,8 +32,13 @@ struct PremiumSongDetailView: View {
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            trailer(maxWidth: 230)
+                            hero(maxWidth: 230)
                                 .padding(.top, 16)
+                            if isPurchased {
+                                BeatPlayerCard(song: song)
+                                    .padding(.horizontal, 18)
+                                    .padding(.top, 16)
+                            }
                             details
                         }
                         .readableContentWidth()
@@ -42,10 +46,7 @@ struct PremiumSongDetailView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { buyBar }
-        .navigationDestination(isPresented: $showPlayer) {
-            PremiumSongPlayerView(song: song)
-        }
+        .safeAreaInset(edge: .bottom) { if !isPurchased { buyBar } }
         .alert(isEnglish ? "Purchase failed" : "Không mua được",
                isPresented: Binding(get: { errorMessage != nil },
                                     set: { if !$0 { errorMessage = nil } })) {
@@ -85,11 +86,17 @@ struct PremiumSongDetailView: View {
         // room for its caption) and cap it so it never dominates the row.
         let trailerWidth = min(320, max(160, (size.height - 60) * 9 / 16))
         return HStack(alignment: .top, spacing: 8) {
-            trailer(maxWidth: trailerWidth)
+            hero(maxWidth: trailerWidth)
                 .frame(width: size.width * 0.42)
                 .padding(.top, 16)
 
             ScrollView {
+                if isPurchased {
+                    BeatPlayerCard(song: song)
+                        .padding(.horizontal, 18)
+                        .padding(.top, 16)
+                        .frame(maxWidth: 560)
+                }
                 details
                     .frame(maxWidth: 560, alignment: .leading)
             }
@@ -98,7 +105,32 @@ struct PremiumSongDetailView: View {
         .padding(.horizontal, 12)
     }
 
-    // MARK: - Trailer
+    // MARK: - Hero (trailer, or the full video once unlocked)
+
+    @ViewBuilder
+    private func hero(maxWidth: CGFloat) -> some View {
+        if isPurchased {
+            fullVideo(maxWidth: maxWidth)
+        } else {
+            trailer(maxWidth: maxWidth)
+        }
+    }
+
+    private func fullVideo(maxWidth: CGFloat) -> some View {
+        VStack(spacing: 8) {
+            SecureVideoPlayer(songId: song.id, isPortrait: true)
+                .aspectRatio(9 / 16, contentMode: .fit)
+                .frame(maxWidth: maxWidth)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .shadow(color: Color.inkDark.opacity(0.18), radius: 12, y: 6)
+
+            Text(isEnglish ? "Full tutorial" : "Video hướng dẫn đầy đủ")
+                .font(.system(size: 12, design: .serif))
+                .italic()
+                .foregroundColor(Color.inkMuted)
+        }
+        .frame(maxWidth: .infinity)
+    }
 
     private func trailer(maxWidth: CGFloat) -> some View {
         VStack(spacing: 8) {
@@ -183,9 +215,9 @@ struct PremiumSongDetailView: View {
 
             Spacer()
 
-            Image(systemName: "lock.fill")
+            Image(systemName: isPurchased ? "checkmark.circle.fill" : "lock.fill")
                 .font(.system(size: 13))
-                .foregroundColor(Color.inkMuted.opacity(0.7))
+                .foregroundColor(isPurchased ? Color.woodDark : Color.inkMuted.opacity(0.7))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -194,13 +226,11 @@ struct PremiumSongDetailView: View {
     // MARK: - Buy bar logic
 
     private var buyIcon: String {
-        if !isOnSale { return "clock" }
-        return isPurchased ? "play.fill" : "lock.open.fill"
+        isOnSale ? "lock.open.fill" : "clock"
     }
 
     private var buyTitle: String {
         if !isOnSale { return isEnglish ? "Coming soon" : "Sắp mở bán" }
-        if isPurchased { return isEnglish ? "Watch now" : "Xem video" }
         if let product = storeProduct {
             return (isEnglish ? "Unlock · " : "Mở khóa · ") + product.displayPrice
         }
@@ -211,7 +241,6 @@ struct PremiumSongDetailView: View {
     }
 
     private func buyTapped() {
-        if isPurchased { showPlayer = true; return }
         guard let product = storeProduct else {
             Task { await payment.loadProducts() }
             return
@@ -248,7 +277,7 @@ struct PremiumSongDetailView: View {
             // Not .disabled: that dims the button and lets the page show through it.
             .allowsHitTesting(isOnSale && !payment.isProcessing)
 
-            if isOnSale && !isPurchased {
+            if isOnSale {
                 Button(isEnglish ? "Restore purchases" : "Khôi phục giao dịch") {
                     Task {
                         do { try await payment.restorePurchases() }
