@@ -161,7 +161,7 @@ object LessonCatalog {
             thumbnailUrl = "https://img.youtube.com/vi/00d3LChGHF4/maxresdefault.jpg",
             videoId = "00d3LChGHF4",
             isFree = true,
-            duration = "20:00",
+            duration = "18:39",
             isYouTube = true,
             description = "Bài hát đầu tiên của khóa học! Cô chia \"Nụ Hồng Mong Manh\" thành 3 phần để học từng phần, rồi ghép cả bài với nhạc nền.",
             practiceTips = listOf(
@@ -179,7 +179,15 @@ object LessonCatalog {
                 "Đánh nhiều nốt đều trên một dây, nhịp nghỉ",
                 "Ghép bài với nhạc nền"
             ),
-            funFact = "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹"
+            funFact = "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹",
+            extraVideos = listOf(
+                LessonExtraVideo(
+                    title = "Ghép cả bài cùng beat",
+                    subtitle = "Full song with backing track",
+                    videoId = "GX6iT-z8mTo",
+                    duration = "3:18",
+                ),
+            ),
         ),
         Lesson(
             lessonNumber = 8,

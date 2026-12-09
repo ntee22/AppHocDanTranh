@@ -47,6 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import vn.hocdantranh.guzheng.R
 import vn.hocdantranh.guzheng.data.lesson.Lesson
 import vn.hocdantranh.guzheng.data.lesson.LessonAccess
+import vn.hocdantranh.guzheng.data.lesson.LessonExtraVideo
 import vn.hocdantranh.guzheng.ui.billing.CoursePurchaseCard
 import vn.hocdantranh.guzheng.ui.components.BrushDivider
 import vn.hocdantranh.guzheng.ui.components.OverlineLabel
@@ -110,15 +111,19 @@ fun LessonDetailScreen(
                             .padding(top = 8.dp, bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
-                        Column(Modifier.weight(0.55f).fillMaxHeight()) {
+                        // Left pane scrolls on its own: the main video, the extra videos and the
+                        // fun fact stack here so a tall inner display isn't left half empty.
+                        Column(
+                            Modifier
+                                .weight(0.55f)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(20.dp),
+                        ) {
                             if (access.isPlayable) {
-                                // Width-first 16:9; falls back to the height when the open
-                                // screen is too short, so the player never overflows.
                                 Box(
                                     Modifier
-                                        .weight(1f, fill = false)
-                                        // No fillMaxWidth: it would pin the width and stop
-                                        // aspectRatio from falling back to the height.
+                                        .fillMaxWidth()
                                         .aspectRatio(16f / 9f)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(Color.Black)
@@ -126,15 +131,13 @@ fun LessonDetailScreen(
                                     videoContent(lesson)
                                 }
                             } else {
-                                Column(
-                                    Modifier
-                                        .weight(1f, fill = false)
-                                        .verticalScroll(rememberScrollState())
-                                ) {
-                                    LockedOrComingSoon(access)
-                                }
+                                LockedOrComingSoon(access)
                             }
-                            StatusLine(lesson, access)
+                            StatusLine(lesson, access, topPadding = 0.dp)
+                            if (access.isPlayable) {
+                                lesson.extraVideos.forEach { ExtraVideoCard(it) }
+                            }
+                            lesson.funFact?.let { FunFactCard(it) }
                         }
 
                         Column(
@@ -143,7 +146,7 @@ fun LessonDetailScreen(
                                 .fillMaxHeight()
                                 .verticalScroll(rememberScrollState())
                         ) {
-                            DetailBody(lesson, access, showStatusLine = false, horizontalPadding = 0.dp)
+                            DetailBody(lesson, access, showStatusLine = false, horizontalPadding = 0.dp, showExtras = false, showFunFact = false)
                         }
                     }
                 }
@@ -279,6 +282,8 @@ private fun DetailBody(
     access: LessonAccess,
     showStatusLine: Boolean = true,
     horizontalPadding: Dp = 24.dp,
+    showExtras: Boolean = true,
+    showFunFact: Boolean = true,
 ) {
     val context = LocalContext.current
 
@@ -328,6 +333,10 @@ private fun DetailBody(
             lineHeight = 22.sp,
         )
 
+        if (showExtras && access.isPlayable) {
+            lesson.extraVideos.forEach { ExtraVideoCard(it, Modifier.padding(top = 20.dp)) }
+        }
+
         if (lesson.whatYoullLearn.isNotEmpty()) {
             NumberedCard(
                 marker = "✦",
@@ -350,16 +359,45 @@ private fun DetailBody(
             modifier = Modifier.padding(top = 20.dp),
         )
 
-        lesson.funFact?.let { fact ->
-            FunFactCard(fact, Modifier.padding(top = 20.dp))
+        if (showFunFact) {
+            lesson.funFact?.let { fact ->
+                FunFactCard(fact, Modifier.padding(top = 20.dp))
+            }
         }
     }
 }
 
 @Composable
-private fun StatusLine(lesson: Lesson, access: LessonAccess) {
+private fun ExtraVideoCard(
+    extra: LessonExtraVideo,
+    modifier: Modifier = Modifier,
+    content: @Composable (LessonExtraVideo) -> Unit = { YouTubeLessonPlayer(it.videoId) },
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OverlineLabel("✦  ${extra.title} · ${extra.duration}")
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.Black)
+        ) {
+            content(extra)
+        }
+        Text(
+            text = extra.subtitle,
+            color = VintageColors.inkMuted,
+            fontFamily = FontFamily.Serif,
+            fontStyle = FontStyle.Italic,
+            fontSize = 13.sp,
+        )
+    }
+}
+
+@Composable
+private fun StatusLine(lesson: Lesson, access: LessonAccess, topPadding: Dp = 20.dp) {
     Row(
-        Modifier.padding(top = 20.dp),
+        Modifier.padding(top = topPadding),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

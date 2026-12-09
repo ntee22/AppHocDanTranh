@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
@@ -100,7 +102,11 @@ fun SheetViewerScreen(
             )
 
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                val twoUp = maxWidth >= TwoPaneMinWidth
+                val wide = maxWidth >= TwoPaneMinWidth
+                // Side by side only on a landscape-shaped screen with more than one page; a
+                // lone page, or a tall screen where two pages would each be tiny, goes one per
+                // row, centered at a readable width.
+                val twoUp = wide && maxWidth > maxHeight && sheet.pages.size > 1
                 LazyColumn(
                     contentPadding = PaddingValues(bottom = 40.dp),
                     verticalArrangement = Arrangement.spacedBy(if (twoUp) 16.dp else 8.dp),
@@ -142,14 +148,17 @@ fun SheetViewerScreen(
                         }
                     } else {
                         itemsIndexed(sheet.pages) { index, page ->
-                            SheetPage(
-                                url = page,
-                                pageNumber = index + 1,
-                                onClick = { onPageClick(index) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                            )
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                                SheetPage(
+                                    url = page,
+                                    pageNumber = index + 1,
+                                    onClick = { onPageClick(index) },
+                                    modifier = Modifier
+                                        .widthIn(max = if (wide) 720.dp else Dp.Unspecified)
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp),
+                                )
+                            }
                         }
                     }
                 }

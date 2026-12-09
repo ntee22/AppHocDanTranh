@@ -1,5 +1,13 @@
 package vn.hocdantranh.guzheng.data.lesson
 
+/** A second video shown inside a lesson's detail, e.g. the full song with backing track. */
+data class LessonExtraVideo(
+    val title: String,
+    val subtitle: String,
+    val videoId: String,
+    val duration: String,
+)
+
 /**
  * A single Guzheng lesson. Mirrors the iOS `Lesson` struct field-for-field.
  *
@@ -33,6 +41,8 @@ data class Lesson(
     val practiceTips: List<String> = emptyList(),
     val whatYoullLearn: List<String> = emptyList(),
     val funFact: String? = null,
+    /** Additional videos shown below the main one in the detail screen. */
+    val extraVideos: List<LessonExtraVideo> = emptyList(),
 ) {
     /** The video exists. Until then the lesson shows as "coming soon" whatever its tier. */
     val isReleased: Boolean get() = videoId.isNotBlank()

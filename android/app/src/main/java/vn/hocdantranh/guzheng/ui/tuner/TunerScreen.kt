@@ -240,7 +240,20 @@ fun TunerScreen(
                 .fillMaxSize()
                 .blur(blur.dp)
         ) {
-            if (maxWidth >= TwoPaneMinWidth) {
+            if (maxWidth >= TwoPaneMinWidth && maxHeight > maxWidth) {
+                // Wide but tall (tablet / foldable held upright): one centered column with the
+                // strings filling the rest, instead of a half-empty side column.
+                Column(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .widthIn(max = 640.dp)
+                        .fillMaxSize()
+                ) {
+                    Header(isSounding = state.isSounding, onHelp = onHelp)
+                    MeterOrPermission(state, hasMic, onGrantMic)
+                    StringListPane(state.activeStringId, onStringTap)
+                }
+            } else if (maxWidth >= TwoPaneMinWidth) {
                 // Side by side: the meter stays put on the left while the 21 strings
                 // scroll on their own on the right.
                 Row(Modifier.fillMaxSize().padding(top = 32.dp)) {
