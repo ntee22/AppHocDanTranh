@@ -12,6 +12,7 @@
 import Foundation
 import StoreKit
 import CryptoKit
+import UIKit
 
 enum PlaybackKind {
     case video
@@ -26,11 +27,13 @@ struct PlaybackGrant {
 
 enum PlaybackError: LocalizedError {
     case notPurchased
+    case tooManyDevices
     case unavailable
 
     var errorDescription: String? {
         switch self {
         case .notPurchased: return "Bạn chưa mở khóa bài này."
+        case .tooManyDevices: return "Gói này đã dùng trên quá 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy."
         case .unavailable:  return "Chưa thể phát video lúc này. Vui lòng thử lại sau."
         }
     }
@@ -79,19 +82,74 @@ struct MockPlaybackService: PlaybackService {
 }
 #endif
 
-/// Release builds have no backend yet, so they refuse to play (and IAP is off there anyway).
-struct UnconfiguredPlaybackService: PlaybackService {
+/// Asks the `getPlaybackToken` Cloud Function for a short-lived signed Cloudflare Stream URL.
+/// The server verifies Apple's signature on the purchase; video/beat IDs never reach the app.
+/// (Callable-function protocol over HTTPS: POST {"data": …} → {"result": …}.)
+struct RemotePlaybackService: PlaybackService {
+    private static let endpoint = URL(string:
+        "https://asia-southeast1-apphocdantranh.cloudfunctions.net/getPlaybackToken")!
+
     func grant(songId: String, kind: PlaybackKind) async throws -> PlaybackGrant {
-        throw PlaybackError.unavailable
+        guard let song = PremiumSong.catalog.first(where: { $0.id == songId }) else {
+            throw PlaybackError.unavailable
+        }
+        guard let jws = await Self.signedTransaction(forProductID: song.productID) else {
+            throw PlaybackError.notPurchased
+        }
+        let deviceId = await MainActor.run { UIDevice.current.identifierForVendor?.uuidString ?? "" }
+
+        var request = URLRequest(url: Self.endpoint, timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["data": [
+            "songId": songId,
+            "kind": kind == .video ? "video" : "beat",
+            "signedTransaction": jws,
+            "deviceId": deviceId,
+        ]])
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+
+        if let result = body?["result"] as? [String: Any],
+           let urlString = result["url"] as? String, let url = URL(string: urlString),
+           let watermark = result["watermarkID"] as? String {
+            return PlaybackGrant(url: url, watermarkID: watermark)
+        }
+        let status = ((body?["error"] as? [String: Any])?["status"] as? String) ?? ""
+        switch status {
+        case "RESOURCE_EXHAUSTED": throw PlaybackError.tooManyDevices
+        case "PERMISSION_DENIED", "UNAUTHENTICATED": throw PlaybackError.notPurchased
+        default:
+            _ = response
+            throw PlaybackError.unavailable
+        }
+    }
+
+    /// The App Store's signed (JWS) copy of the purchase, which the server can verify.
+    private static func signedTransaction(forProductID productID: String) async -> String? {
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result,
+                  transaction.productID == productID,
+                  transaction.revocationDate == nil else { continue }
+            return result.jwsRepresentation
+        }
+        return nil
     }
 }
 
 enum PlaybackServiceProvider {
     static var current: PlaybackService {
         #if DEBUG
+        // Xcode's local StoreKit testing signs purchases with a local certificate, which the
+        // server (rightly) rejects. Default to the mock; launch with `-remotePlayback` to hit
+        // the real backend with a TestFlight/sandbox purchase.
+        if ProcessInfo.processInfo.arguments.contains("-remotePlayback") {
+            return RemotePlaybackService()
+        }
         return MockPlaybackService()
         #else
-        return UnconfiguredPlaybackService()
+        return RemotePlaybackService()
         #endif
     }
 }
