@@ -1,16 +1,28 @@
 {
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
   "identifier" : "DanThanhStore",
-  "nonConsumableProducts" : [
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
     {
       "displayPrice" : "1490000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "course_basic_1490k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "16 video kỹ thuật cơ bản - xem lại vô hạn",
           "displayName" : "Khóa Học Cơ Bản",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "course_basic_1490k",
@@ -19,14 +31,13 @@
     },
     {
       "displayPrice" : "150000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_divang_combo_150k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Video + Sheet nhạc bài Dĩ Vãng",
           "displayName" : "Dĩ Vãng - Combo",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "song_divang_combo_150k",
@@ -35,14 +46,13 @@
     },
     {
       "displayPrice" : "150000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_lynguao_combo_150k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Video + Sheet nhạc bài Lý Ngựa Ô",
           "displayName" : "Lý Ngựa Ô - Combo",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "song_lynguao_combo_150k",
@@ -51,14 +61,13 @@
     },
     {
       "displayPrice" : "100000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_divang_sheet_100k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Sheet nhạc bài Dĩ Vãng",
           "displayName" : "Dĩ Vãng - Sheet",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "song_divang_sheet_100k",
@@ -67,14 +76,13 @@
     },
     {
       "displayPrice" : "100000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_lynguao_sheet_100k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Sheet nhạc bài Lý Ngựa Ô",
           "displayName" : "Lý Ngựa Ô - Sheet",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "song_lynguao_sheet_100k",
@@ -83,14 +91,13 @@
     },
     {
       "displayPrice" : "80000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_divang_video_80k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Video hướng dẫn bài Dĩ Vãng",
           "displayName" : "Dĩ Vãng - Video",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "song_divang_video_80k",
@@ -99,14 +106,13 @@
     },
     {
       "displayPrice" : "80000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_lynguao_video_80k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Video hướng dẫn bài Lý Ngựa Ô",
           "displayName" : "Lý Ngựa Ô - Video",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "song_lynguao_video_80k",
@@ -115,14 +121,13 @@
     },
     {
       "displayPrice" : "600000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "bundle_5songs_600k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Gói 5 bài hát (tiết kiệm 150,000đ)",
           "displayName" : "Gói 5 Bài Hát",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "bundle_5songs_600k",
@@ -131,14 +136,13 @@
     },
     {
       "displayPrice" : "1000000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "bundle_10songs_1000k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Gói 10 bài hát (tiết kiệm 500,000đ)",
           "displayName" : "Gói 10 Bài Hát",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "bundle_10songs_1000k",
@@ -147,14 +151,13 @@
     },
     {
       "displayPrice" : "1800000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "bundle_20songs_1800k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Gói 20 bài hát (tiết kiệm 1,200,000đ)",
           "displayName" : "Gói 20 Bài Hát",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "bundle_20songs_1800k",
@@ -163,14 +166,13 @@
     },
     {
       "displayPrice" : "2990000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "lifetime_all_2990k",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Tất cả khóa học + 20 bài hát + cập nhật + hỗ trợ ưu tiên",
           "displayName" : "🌟 Trọn Bộ Lifetime",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         }
       ],
       "productID" : "lifetime_all_2990k",
@@ -179,14 +181,13 @@
     },
     {
       "displayPrice" : "299000",
-      "familySharable" : false,
+      "familyShareable" : false,
       "internalID" : "song_suthanhhoa_combo",
-      "introductoryOffer" : null,
       "localizations" : [
         {
           "description" : "Video hướng dẫn đầy đủ + nhạc beat bài Sứ Thanh Hoa",
           "displayName" : "Sứ Thanh Hoa",
-          "locale" : "vi_VN"
+          "locale" : "vi"
         },
         {
           "description" : "Full tutorial video + backing beat for Blue and White Porcelain",
@@ -200,11 +201,30 @@
     }
   ],
   "settings" : {
-    "_locale" : "vi_VN",
-    "_storefront" : "VNM"
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_locale" : "vi",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "VNM",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
   },
+  "subscriptionBundleGroups" : [
+
+  ],
+  "subscriptionGroups" : [
+
+  ],
+  "subscriptionSuiteGroups" : [
+
+  ],
   "version" : {
-    "major" : 2,
-    "minor" : 0
+    "major" : 6,
+    "minor" : 3
   }
 }

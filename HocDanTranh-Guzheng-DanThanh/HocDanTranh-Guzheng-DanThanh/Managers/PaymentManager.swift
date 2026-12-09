@@ -97,6 +97,9 @@ class PaymentManager: ObservableObject {
         do {
             products = try await Product.products(for: IAPProductID.all)
             productsUnavailable = products.isEmpty
+            #if DEBUG
+            print("PaymentManager: loaded \(products.count) products — \(products.map(\.id))")
+            #endif
         } catch {
             productsUnavailable = true
             print("PaymentManager: Failed to load products — \(error)")
