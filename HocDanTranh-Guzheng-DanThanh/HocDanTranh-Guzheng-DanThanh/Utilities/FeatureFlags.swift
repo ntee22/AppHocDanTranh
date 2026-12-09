@@ -18,5 +18,13 @@ enum FeatureFlags {
     /// features after review. To sell the course: create the product in App Store Connect,
     /// set this to true, and submit that build together with the IAP for review.
     /// Mirror of Android `FeatureFlags.IAP_ENABLED`.
+    ///
+    /// DEBUG builds turn it on so purchases can be tested for free with the StoreKit
+    /// configuration file (DanThanhStore.storekit). Release builds stay false until the
+    /// build that actually ships IAP: flip the `#else` branch by hand for that build only.
+    #if DEBUG
+    static let iapEnabled = true
+    #else
     static let iapEnabled = false
+    #endif
 }

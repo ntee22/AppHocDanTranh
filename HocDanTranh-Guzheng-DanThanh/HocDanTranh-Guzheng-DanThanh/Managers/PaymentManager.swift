@@ -34,6 +34,8 @@ enum IAPProductID {
 
     // Lifetime
     static let lifetimeAll         = "lifetime_all_2990k"
+    // Premium song tutorial (full video + beat) — 299.000 ₫
+    static let songSuThanhHoaCombo = "song_suthanhhoa_combo"
 
     /// All product IDs to fetch from App Store
     static let all: [String] = [
@@ -42,7 +44,8 @@ enum IAPProductID {
         songDiVangSheet, songLyNguaSheet,
         songDiVangVideo, songLyNguaVideo,
         bundle5Songs, bundle10Songs, bundle20Songs,
-        lifetimeAll
+        lifetimeAll,
+        songSuThanhHoaCombo
     ]
 }
 
@@ -59,6 +62,9 @@ class PaymentManager: ObservableObject {
     @Published var products: [Product] = []
     @Published var purchasedProductIDs = Set<String>()
     @Published var isProcessing = false
+    @Published var isLoadingProducts = false
+    /// True after a product fetch that failed or returned nothing — lets the UI offer a retry.
+    @Published var productsUnavailable = false
 
     // Convenience accessors
     var hasPurchasedCourse: Bool {
@@ -86,9 +92,13 @@ class PaymentManager: ObservableObject {
     // MARK: - Load Products
 
     func loadProducts() async {
+        isLoadingProducts = true
+        defer { isLoadingProducts = false }
         do {
             products = try await Product.products(for: IAPProductID.all)
+            productsUnavailable = products.isEmpty
         } catch {
+            productsUnavailable = true
             print("PaymentManager: Failed to load products — \(error)")
         }
     }
@@ -144,6 +154,13 @@ class PaymentManager: ObservableObject {
 
     func hasPurchased(_ productID: String) -> Bool {
         purchasedProductIDs.contains(productID)
+    }
+
+    /// A premium song is unlocked by its own product or by the lifetime pass.
+    func hasPurchased(_ song: PremiumSong) -> Bool {
+        guard FeatureFlags.iapEnabled else { return false }
+        return purchasedProductIDs.contains(song.productID) ||
+            purchasedProductIDs.contains(IAPProductID.lifetimeAll)
     }
 
     // MARK: - Private

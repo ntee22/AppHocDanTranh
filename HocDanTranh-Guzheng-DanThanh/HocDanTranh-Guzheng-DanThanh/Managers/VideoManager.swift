@@ -2,13 +2,13 @@
 //  VideoManager.swift
 //  Dan Thanh Guzheng
 //
-//  Manages video playback and Cloudflare integration
+//  Builds the AVPlayer used for premium playback (URLs come from PlaybackService)
 //
 
 import Foundation
 import AVFoundation
 
-/// Manager responsible for fetching and preparing video content
+/// Manager responsible for preparing secure players
 class VideoManager {
     
     static let shared = VideoManager()
@@ -16,29 +16,6 @@ class VideoManager {
     private init() {}
     
     // MARK: - Public Methods
-    
-    /// Fetch a signed Cloudflare Stream URL for a video
-    /// - Parameter videoID: The unique identifier for the video
-    /// - Returns: A signed URL that can be used with AVPlayer
-    func fetchSignedVideoURL(for videoID: String) async throws -> URL {
-        // TODO: Implement actual Cloudflare API integration
-        // For now, return a placeholder URL
-        
-        // In production, this would:
-        // 1. Call your backend API
-        // 2. Backend generates a signed URL from Cloudflare Stream
-        // 3. Return the signed URL with expiration
-        
-        // Simulate network call
-        try await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
-        
-        // Placeholder - Replace with actual Cloudflare signed URLs
-        guard let url = URL(string: "https://customer-\(videoID).cloudflarestream.com/\(videoID)/manifest/video.m3u8") else {
-            throw VideoError.invalidURL
-        }
-        
-        return url
-    }
     
     /// Create an AVPlayer configured for secure playback
     /// - Parameter url: The video URL

@@ -176,8 +176,33 @@
       "productID" : "lifetime_all_2990k",
       "referenceName" : "Lifetime All Access",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "299000",
+      "familySharable" : false,
+      "internalID" : "song_suthanhhoa_combo",
+      "introductoryOffer" : null,
+      "localizations" : [
+        {
+          "description" : "Video hướng dẫn đầy đủ + nhạc beat bài Sứ Thanh Hoa",
+          "displayName" : "Sứ Thanh Hoa",
+          "locale" : "vi_VN"
+        },
+        {
+          "description" : "Full tutorial video + backing beat for Blue and White Porcelain",
+          "displayName" : "Su Thanh Hoa",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "song_suthanhhoa_combo",
+      "referenceName" : "Sứ Thanh Hoa Combo",
+      "type" : "NonConsumable"
     }
   ],
+  "settings" : {
+    "_locale" : "vi_VN",
+    "_storefront" : "VNM"
+  },
   "version" : {
     "major" : 2,
     "minor" : 0

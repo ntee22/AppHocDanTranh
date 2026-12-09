@@ -3,18 +3,25 @@
 //  Dan Thanh Guzheng
 //
 //  Detail for a paid song: free trailer up top, what's included, and the buy button.
-//  Phase 1: the buy button reads "coming soon" — see PremiumSong.swift.
+//  Buy bar states: coming soon (flag off) → price → "watch" once purchased.
 //
 
 import SwiftUI
+import StoreKit
 
 struct PremiumSongDetailView: View {
     let song: PremiumSong
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
     private var isEnglish: Bool { appLanguage == "en" }
 
+    @ObservedObject private var payment = PaymentManager.shared
+    @State private var showPlayer = false
+    @State private var errorMessage: String?
+
     /// Selling turns on with the IAP flag; until then the button only says "coming soon".
     private var isOnSale: Bool { FeatureFlags.iapEnabled }
+    private var isPurchased: Bool { payment.hasPurchased(song) }
+    private var storeProduct: Product? { payment.product(for: song.productID) }
 
     var body: some View {
         ZStack {
@@ -36,6 +43,16 @@ struct PremiumSongDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { buyBar }
+        .navigationDestination(isPresented: $showPlayer) {
+            PremiumSongPlayerView(song: song)
+        }
+        .alert(isEnglish ? "Purchase failed" : "Không mua được",
+               isPresented: Binding(get: { errorMessage != nil },
+                                    set: { if !$0 { errorMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(Color.paper.opacity(0.95), for: .navigationBar)
@@ -174,18 +191,51 @@ struct PremiumSongDetailView: View {
         .padding(.vertical, 12)
     }
 
+    // MARK: - Buy bar logic
+
+    private var buyIcon: String {
+        if !isOnSale { return "clock" }
+        return isPurchased ? "play.fill" : "lock.open.fill"
+    }
+
+    private var buyTitle: String {
+        if !isOnSale { return isEnglish ? "Coming soon" : "Sắp mở bán" }
+        if isPurchased { return isEnglish ? "Watch now" : "Xem video" }
+        if let product = storeProduct {
+            return (isEnglish ? "Unlock · " : "Mở khóa · ") + product.displayPrice
+        }
+        if payment.productsUnavailable {
+            return isEnglish ? "Unavailable, tap to retry" : "Chưa tải được giá, bấm thử lại"
+        }
+        return isEnglish ? "Loading…" : "Đang tải…"
+    }
+
+    private func buyTapped() {
+        if isPurchased { showPlayer = true; return }
+        guard let product = storeProduct else {
+            Task { await payment.loadProducts() }
+            return
+        }
+        Task {
+            do { try await payment.purchase(product) }
+            catch { errorMessage = error.localizedDescription }
+        }
+    }
+
     // MARK: - Buy bar
 
     private var buyBar: some View {
         VStack(spacing: 6) {
             Button {
-                // Phase 3: PaymentManager.purchase(song.productID)
+                buyTapped()
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: isOnSale ? "lock.open.fill" : "clock")
-                    Text(isOnSale
-                         ? (isEnglish ? "Unlock this song" : "Mở khóa bài hát")
-                         : (isEnglish ? "Coming soon" : "Sắp mở bán"))
+                    if payment.isProcessing || (isOnSale && payment.isLoadingProducts && storeProduct == nil) {
+                        ProgressView().tint(Color.paper)
+                    } else {
+                        Image(systemName: buyIcon)
+                    }
+                    Text(buyTitle)
                 }
                 .font(.system(size: 16, weight: .bold))
                 .foregroundColor(Color.paper)
@@ -196,7 +246,18 @@ struct PremiumSongDetailView: View {
             }
             .buttonStyle(.plain)
             // Not .disabled: that dims the button and lets the page show through it.
-            .allowsHitTesting(isOnSale)
+            .allowsHitTesting(isOnSale && !payment.isProcessing)
+
+            if isOnSale && !isPurchased {
+                Button(isEnglish ? "Restore purchases" : "Khôi phục giao dịch") {
+                    Task {
+                        do { try await payment.restorePurchases() }
+                        catch { errorMessage = error.localizedDescription }
+                    }
+                }
+                .font(.system(size: 12))
+                .foregroundColor(Color.inkMuted)
+            }
 
             Text(isEnglish ? "Buy once, watch forever" : "Mua một lần, xem mãi mãi")
                 .font(.system(size: 12))
