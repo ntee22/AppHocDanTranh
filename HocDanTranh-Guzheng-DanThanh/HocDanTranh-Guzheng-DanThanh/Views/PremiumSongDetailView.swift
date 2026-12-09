@@ -152,7 +152,7 @@ struct PremiumSongDetailView: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PremiumBadge()
+            PremiumBadge(owned: isPurchased)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(song.title)
                     .font(.system(size: 30, weight: .medium, design: .serif))
@@ -175,7 +175,8 @@ struct PremiumSongDetailView: View {
 
     private var includesBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
-            OverlineLabel(text: isEnglish ? "What you get" : "Gói bao gồm")
+            OverlineLabel(text: isPurchased ? (isEnglish ? "You own this" : "Bạn đã sở hữu")
+                                           : (isEnglish ? "What you get" : "Gói bao gồm"))
 
             VStack(spacing: 0) {
                 ForEach(Array(song.includes.enumerated()), id: \.element) { index, item in
@@ -208,7 +209,7 @@ struct PremiumSongDetailView: View {
                 Text(item.title)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(Color.inkDark)
-                Text(item.detail)
+                Text(isPurchased ? (item.ownedDetail ?? item.detail) : item.detail)
                     .font(.system(size: 12))
                     .foregroundColor(Color.inkMuted)
             }

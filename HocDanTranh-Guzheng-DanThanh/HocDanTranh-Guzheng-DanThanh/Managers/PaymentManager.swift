@@ -162,6 +162,10 @@ class PaymentManager: ObservableObject {
     /// A premium song is unlocked by its own product or by the lifetime pass.
     func hasPurchased(_ song: PremiumSong) -> Bool {
         guard FeatureFlags.iapEnabled else { return false }
+        #if DEBUG
+        // Launch argument for previewing the unlocked screen without a StoreKit purchase.
+        if ProcessInfo.processInfo.arguments.contains("-simulatePurchased") { return true }
+        #endif
         return purchasedProductIDs.contains(song.productID) ||
             purchasedProductIDs.contains(IAPProductID.lifetimeAll)
     }

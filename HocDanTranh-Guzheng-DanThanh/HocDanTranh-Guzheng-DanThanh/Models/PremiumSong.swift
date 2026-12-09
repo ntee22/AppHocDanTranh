@@ -35,6 +35,8 @@ struct PremiumInclude: Hashable {
     let icon: String       // SF Symbol
     let title: String
     let detail: String
+    /// What the row says once the song is unlocked (where to find it on the page).
+    var ownedDetail: String? = nil
 }
 
 extension PremiumSong {
@@ -48,13 +50,16 @@ extension PremiumSong {
             includes: [
                 PremiumInclude(icon: "play.rectangle.fill",
                                title: "Video hướng dẫn đầy đủ",
-                               detail: "Từng câu nhạc, xem lại không giới hạn"),
+                               detail: "Từng câu nhạc, xem lại không giới hạn",
+                               ownedDetail: "Đang xem ở khung phía trên"),
                 PremiumInclude(icon: "music.note.list",
                                title: "Sheet chạy theo nhịp",
-                               detail: "Bản nhạc số hiện ngay trên video"),
+                               detail: "Bản nhạc số hiện ngay trên video",
+                               ownedDetail: "Chạy theo nhịp ngay trong video"),
                 PremiumInclude(icon: "waveform",
                                title: "Nhạc beat để đánh theo",
-                               detail: "Tập cùng beat như biểu diễn thật"),
+                               detail: "Tập cùng beat như biểu diễn thật",
+                               ownedDetail: "Phát ở thẻ Nhạc beat phía trên"),
             ],
             productID: "song_suthanhhoa_combo"
         ),

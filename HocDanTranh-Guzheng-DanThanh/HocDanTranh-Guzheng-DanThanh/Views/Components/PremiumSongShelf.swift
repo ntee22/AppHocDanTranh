@@ -46,6 +46,8 @@ struct PremiumSongShelf: View {
 
 struct PremiumSongCard: View {
     let song: PremiumSong
+    @ObservedObject private var payment = PaymentManager.shared
+    private var isOwned: Bool { payment.hasPurchased(song) }
     /// With a single song the card spans the row instead of leaving it half empty.
     let fillsWidth: Bool
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
@@ -57,18 +59,20 @@ struct PremiumSongCard: View {
                 .frame(width: 112, height: 199)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(alignment: .bottomLeading) {
-                    Label("Trailer", systemImage: "play.fill")
+                    Label(isOwned ? (isEnglish ? "Owned" : "Đã sở hữu") : "Trailer",
+                          systemImage: isOwned ? "checkmark.seal.fill" : "play.fill")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundColor(Color.paper)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 4)
-                        .background(Color.inkDark.opacity(0.7))
+                        .background(isOwned ? Color.woodDark.opacity(0.9) : Color.inkDark.opacity(0.7))
                         .clipShape(Capsule())
                         .padding(7)
                 }
 
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
+                    if isOwned { PremiumBadge(owned: true).padding(.bottom, 4) }
                     Text(song.title)
                         .font(.system(size: 22, weight: .semibold, design: .serif))
                         .foregroundColor(Color.inkDark)
@@ -90,7 +94,8 @@ struct PremiumSongCard: View {
                 Spacer(minLength: 0)
 
                 HStack(spacing: 4) {
-                    Text(isEnglish ? "View details" : "Xem chi tiết")
+                    Text(isOwned ? (isEnglish ? "Watch now" : "Xem ngay")
+                                 : (isEnglish ? "View details" : "Xem chi tiết"))
                     Image(systemName: "chevron.right")
                 }
                 .font(.system(size: 13, weight: .semibold))
@@ -120,10 +125,12 @@ struct PremiumSongCard: View {
 // MARK: - Shared pieces
 
 struct PremiumBadge: View {
+    var owned = false
+
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "crown.fill")
-            Text("PREMIUM")
+            Image(systemName: owned ? "checkmark.seal.fill" : "crown.fill")
+            Text(owned ? "ĐÃ SỞ HỮU" : "PREMIUM")
                 .kerning(1.5)
         }
         .font(.system(size: 10, weight: .bold))
