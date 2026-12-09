@@ -7,6 +7,14 @@
 
 import Foundation
 
+/// A second video shown inside a lesson's detail (e.g. the full-song backing-track run).
+struct LessonExtraVideo: Codable, Hashable {
+    let title: String
+    let subtitle: String
+    let videoID: String
+    let duration: String
+}
+
 /// Represents a single Guzheng lesson with metadata and access control
 struct Lesson: Identifiable, Codable, Hashable {
     let id: String
@@ -28,6 +36,8 @@ struct Lesson: Identifiable, Codable, Hashable {
     let practiceTips: [String]
     let whatYoullLearn: [String]
     let funFact: String?
+    /// Additional videos shown below the main one in the detail screen.
+    let extraVideos: [LessonExtraVideo]
 
     init(
         id: String = UUID().uuidString,
@@ -43,7 +53,8 @@ struct Lesson: Identifiable, Codable, Hashable {
         description: String = "",
         practiceTips: [String] = [],
         whatYoullLearn: [String] = [],
-        funFact: String? = nil
+        funFact: String? = nil,
+        extraVideos: [LessonExtraVideo] = []
     ) {
         self.id = id
         self.lessonNumber = lessonNumber
@@ -59,6 +70,7 @@ struct Lesson: Identifiable, Codable, Hashable {
         self.practiceTips = practiceTips
         self.whatYoullLearn = whatYoullLearn
         self.funFact = funFact
+        self.extraVideos = extraVideos
     }
 }
 
@@ -211,7 +223,7 @@ extension Lesson {
                 subtitle: "Fragile Rose Bud — Song Tutorial",
                 thumbnailURL: "https://img.youtube.com/vi/00d3LChGHF4/maxresdefault.jpg",
                 videoID: "00d3LChGHF4",
-                isFree: true, duration: "20:00",
+                isFree: true, duration: "18:39",
                 isYouTube: true, isPortrait: true,
                 description: "Bài hát đầu tiên của khóa học! Cô chia \"Nụ Hồng Mong Manh\" thành 3 phần để học từng phần, rồi ghép cả bài với nhạc nền.",
                 practiceTips: [
@@ -229,7 +241,15 @@ extension Lesson {
                     "Đánh nhiều nốt đều trên một dây, nhịp nghỉ",
                     "Ghép bài với nhạc nền"
                 ],
-                funFact: "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹"
+                funFact: "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹",
+                extraVideos: [
+                    LessonExtraVideo(
+                        title: "Ghép cả bài cùng beat",
+                        subtitle: "Full song with backing track",
+                        videoID: "GX6iT-z8mTo",
+                        duration: "3:18"
+                    )
+                ]
             ),
             Lesson(
                 lessonNumber: 8,

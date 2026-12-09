@@ -34,7 +34,7 @@ struct LessonDetailView: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             videoSection
-                            detailContent
+                            detailContent(showExtras: true, showFunFact: true)
                         }
                     }
                 }
@@ -60,18 +60,34 @@ struct LessonDetailView: View {
     /// Open iPhone Duo / landscape / iPad: the video stays put on the left while
     /// the techniques and tips scroll beside it, so you can watch and read at once.
     private func twoPane(in size: CGSize) -> some View {
-        // The 16:9 player is sized from whichever runs out first: width or height.
-        let videoWidth = min(size.width * 0.55 - 36, (size.height - 32) * 16 / 9)
+        // Left pane: the main video with the extra videos stacked under it, scrolling on
+        // its own so a tall screen is filled instead of leaving a blank slab under one player.
+        let leftWidth = size.width * 0.55
+        let videoWidth = leftWidth - 36 - 12
         return HStack(alignment: .top, spacing: 0) {
-            videoSection
-                .clipShape(RoundedRectangle(cornerRadius: access.isPlayable ? 12 : 0))
-                .frame(width: videoWidth)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    videoSection
+                        .clipShape(RoundedRectangle(cornerRadius: access.isPlayable ? 12 : 0))
+                    if access.isPlayable {
+                        ForEach(lesson.extraVideos, id: \.videoID) { extra in
+                            extraVideoCard(extra)
+                        }
+                    }
+                    // Balances the two columns: the right one carries the longer text cards.
+                    if let fact = lesson.funFact {
+                        funFactCard(fact)
+                    }
+                }
+                .frame(width: access.isPlayable ? videoWidth : leftWidth)
                 .padding(.leading, access.isPlayable ? 18 : 0)
                 .padding(.top, access.isPlayable ? 16 : 0)
-                .frame(width: size.width * 0.55, alignment: .top)
+                .padding(.bottom, 24)
+                .frame(width: leftWidth, alignment: .topLeading)
+            }
 
             ScrollView {
-                detailContent
+                detailContent(showExtras: false, showFunFact: false)
                     .frame(maxWidth: 560, alignment: .leading)
             }
             .frame(maxWidth: .infinity)
@@ -165,7 +181,7 @@ struct LessonDetailView: View {
 
     // MARK: - Detail Content
 
-    private var detailContent: some View {
+    private func detailContent(showExtras: Bool, showFunFact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Status badge + duration
             HStack(spacing: 10) {
@@ -212,6 +228,14 @@ struct LessonDetailView: View {
                 .foregroundColor(Color.inkSoft)
                 .lineSpacing(6)
 
+            // Extra videos (e.g. full song with beat)
+            if showExtras && access.isPlayable {
+                ForEach(lesson.extraVideos, id: \.videoID) { extra in
+                    extraVideoCard(extra)
+                        .padding(.top, 20)
+                }
+            }
+
             // What You'll Learn card
             if !lesson.whatYoullLearn.isEmpty {
                 whatYoullLearnCard
@@ -223,13 +247,34 @@ struct LessonDetailView: View {
                 .padding(.top, 20)
 
             // Fun Fact card
-            if let fact = lesson.funFact {
+            if showFunFact, let fact = lesson.funFact {
                 funFactCard(fact)
                     .padding(.top, 20)
             }
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 32)
+    }
+
+    // MARK: - Extra Video
+
+    private func extraVideoCard(_ extra: LessonExtraVideo) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("✦")
+                    .foregroundColor(Color.woodDark)
+                    .font(.system(size: 12))
+                OverlineLabel(text: "\(extra.title) · \(extra.duration)")
+            }
+            LessonVideoPlayer(videoID: extra.videoID)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .background(Color.black)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            Text(extra.subtitle)
+                .font(.system(size: 13, design: .serif))
+                .italic()
+                .foregroundColor(Color.inkMuted)
+        }
     }
 
     // MARK: - What You'll Learn
@@ -293,6 +338,7 @@ struct LessonDetailView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(Color.paperWarm.opacity(0.6))
         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -317,6 +363,7 @@ struct LessonDetailView: View {
                 .foregroundColor(Color.inkSoft)
                 .lineSpacing(4)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(
             LinearGradient(

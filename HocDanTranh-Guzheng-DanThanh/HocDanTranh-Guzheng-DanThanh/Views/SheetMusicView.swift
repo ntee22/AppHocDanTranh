@@ -484,24 +484,39 @@ struct SheetViewer: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "hand.tap")
                                     .font(.system(size: 11))
-                                Text("👆 Nhấn vào trang để phóng to xem cho rõ nhé!")
+                                Text("Nhấn vào trang để phóng to xem cho rõ nhé!")
                                     .font(.system(size: 11))
                             }
                             .foregroundColor(Color.inkMuted.opacity(0.6))
                             .padding(.bottom, 4)
 
                             if geo.size.width >= WideLayout.twoPaneMinWidth {
-                                // Open iPhone Duo / landscape / iPad: two pages side by side like a
+                                // Landscape (iPhone Duo / iPad): two pages side by side like a
                                 // music book on a stand — pages 1–2, 3–4, …
-                                ForEach(Array(stride(from: 0, to: sheet.pages.count, by: 2)), id: \.self) { first in
-                                    HStack(alignment: .top, spacing: 0) {
-                                        pageView(first, sheet.pages[first])
+                                // A lone page (one-page sheet, or the last odd one) is centered at
+                                // a readable width instead of hugging the left half.
+                                let single = min(geo.size.width - 48, 720)
+                                if sheet.pages.count == 1 || geo.size.height > geo.size.width {
+                                    // One page per row: a lone page, or a tall screen where
+                                    // two side-by-side pages would each be tiny.
+                                    ForEach(Array(sheet.pages.enumerated()), id: \.offset) { idx, urlStr in
+                                        pageView(idx, urlStr)
+                                            .frame(maxWidth: single)
                                             .frame(maxWidth: .infinity)
+                                    }
+                                } else {
+                                    ForEach(Array(stride(from: 0, to: sheet.pages.count, by: 2)), id: \.self) { first in
                                         if first + 1 < sheet.pages.count {
-                                            pageView(first + 1, sheet.pages[first + 1])
-                                                .frame(maxWidth: .infinity)
+                                            HStack(alignment: .top, spacing: 0) {
+                                                pageView(first, sheet.pages[first])
+                                                    .frame(maxWidth: .infinity)
+                                                pageView(first + 1, sheet.pages[first + 1])
+                                                    .frame(maxWidth: .infinity)
+                                            }
                                         } else {
-                                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                                            pageView(first, sheet.pages[first])
+                                                .frame(maxWidth: geo.size.width / 2)
+                                                .frame(maxWidth: .infinity)
                                         }
                                     }
                                 }
