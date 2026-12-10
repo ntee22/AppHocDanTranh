@@ -117,8 +117,9 @@ struct PremiumSongCard: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color.premiumGold.opacity(0.55), lineWidth: 1.2)
+                .strokeBorder(Color.premiumGold.opacity(isOwned ? 0.55 : 0), lineWidth: 1.2)
         )
+        .breathingGlow(RoundedRectangle(cornerRadius: 16), active: !isOwned)
     }
 }
 

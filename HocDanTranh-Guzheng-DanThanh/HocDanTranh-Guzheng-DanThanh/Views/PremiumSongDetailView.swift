@@ -16,6 +16,7 @@ struct PremiumSongDetailView: View {
 
     @ObservedObject private var payment = PaymentManager.shared
     @State private var errorMessage: String?
+    @State private var showFireworks = false
 
     /// Selling turns on with the IAP flag; until then the button only says "coming soon".
     private var isOnSale: Bool { FeatureFlags.iapEnabled }
@@ -47,6 +48,13 @@ struct PremiumSongDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { if !isPurchased { buyBar } }
+        .overlay {
+            if showFireworks {
+                FireworksView()
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
+        }
         .alert(isEnglish ? "Purchase failed" : "Không mua được",
                isPresented: Binding(get: { errorMessage != nil },
                                     set: { if !$0 { errorMessage = nil } })) {
@@ -224,6 +232,17 @@ struct PremiumSongDetailView: View {
         .padding(.vertical, 12)
     }
 
+    // MARK: - Celebration
+
+    private func celebrate() {
+        Celebration.haptic()
+        withAnimation(.easeIn(duration: 0.2)) { showFireworks = true }
+        Task {
+            try? await Task.sleep(nanoseconds: 3_400_000_000)
+            withAnimation(.easeOut(duration: 0.4)) { showFireworks = false }
+        }
+    }
+
     // MARK: - Buy bar logic
 
     private var buyIcon: String {
@@ -247,8 +266,13 @@ struct PremiumSongDetailView: View {
             return
         }
         Task {
-            do { try await payment.purchase(product) }
-            catch { errorMessage = error.localizedDescription }
+            do {
+                try await payment.purchase(product)
+                // Cancelled or pending ("Ask to Buy") leaves it locked: no celebration then.
+                if payment.hasPurchased(song) { celebrate() }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 
@@ -273,6 +297,7 @@ struct PremiumSongDetailView: View {
                 .padding(.vertical, 14)
                 .background(isOnSale ? Color.woodDark : Color.inkMuted)
                 .clipShape(Capsule())
+                .breathingGlow(Capsule(), active: isOnSale && storeProduct != nil && !payment.isProcessing)
             }
             .buttonStyle(.plain)
             // Not .disabled: that dims the button and lets the page show through it.
