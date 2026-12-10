@@ -63,6 +63,11 @@ class PaymentManager: ObservableObject {
     @Published var purchasedProductIDs = Set<String>()
     @Published var isProcessing = false
     @Published var isLoadingProducts = false
+    #if DEBUG
+    /// Debug only: pretend premium songs are locked again so the pre-purchase UI and the
+    /// purchase animation can be tested without clearing StoreKit transactions.
+    @Published var debugForceLocked = false
+    #endif
     /// True after a product fetch that failed or returned nothing — lets the UI offer a retry.
     @Published var productsUnavailable = false
 
@@ -163,6 +168,7 @@ class PaymentManager: ObservableObject {
     func hasPurchased(_ song: PremiumSong) -> Bool {
         guard FeatureFlags.iapEnabled else { return false }
         #if DEBUG
+        if debugForceLocked { return false }
         // Launch argument for previewing the unlocked screen without a StoreKit purchase.
         if ProcessInfo.processInfo.arguments.contains("-simulatePurchased") { return true }
         #endif

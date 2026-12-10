@@ -161,6 +161,8 @@ struct PremiumSongDetailView: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             PremiumBadge(owned: isPurchased)
+                // Debug builds only: hold the badge to flip between locked and unlocked.
+                .onLongPressGesture(minimumDuration: 1.2) { debugToggleLock() }
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(song.title)
                     .font(.system(size: 30, weight: .medium, design: .serif))
@@ -260,7 +262,21 @@ struct PremiumSongDetailView: View {
         return isEnglish ? "Loading…" : "Đang tải…"
     }
 
+    private func debugToggleLock() {
+        #if DEBUG
+        withAnimation { payment.debugForceLocked.toggle() }
+        #endif
+    }
+
     private func buyTapped() {
+        #if DEBUG
+        // Already owns it but "locked" for testing: replay the success path.
+        if payment.debugForceLocked {
+            withAnimation { payment.debugForceLocked = false }
+            celebrate()
+            return
+        }
+        #endif
         guard let product = storeProduct else {
             Task { await payment.loadProducts() }
             return
