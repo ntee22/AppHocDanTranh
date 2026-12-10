@@ -247,14 +247,24 @@ struct PremiumSongDetailView: View {
 
     // MARK: - Buy bar logic
 
+    /// The price on the button. Debug builds can pass `-mockPrice` to show it without StoreKit
+    /// (e.g. in the simulator, to capture the purchase screen).
+    private var priceText: String? {
+        if let product = storeProduct { return product.displayPrice }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-mockPrice") { return "299.000 ₫" }
+        #endif
+        return nil
+    }
+
     private var buyIcon: String {
         isOnSale ? "lock.open.fill" : "clock"
     }
 
     private var buyTitle: String {
         if !isOnSale { return isEnglish ? "Coming soon" : "Sắp mở bán" }
-        if let product = storeProduct {
-            return (isEnglish ? "Unlock · " : "Mở khóa · ") + product.displayPrice
+        if let price = priceText {
+            return (isEnglish ? "Unlock · " : "Mở khóa · ") + price
         }
         if payment.productsUnavailable {
             return isEnglish ? "Unavailable, tap to retry" : "Chưa tải được giá, bấm thử lại"
@@ -313,7 +323,7 @@ struct PremiumSongDetailView: View {
                 .padding(.vertical, 14)
                 .background(isOnSale ? Color.woodDark : Color.inkMuted)
                 .clipShape(Capsule())
-                .breathingGlow(Capsule(), active: isOnSale && storeProduct != nil && !payment.isProcessing)
+                .breathingGlow(Capsule(), active: isOnSale && priceText != nil && !payment.isProcessing)
             }
             .buttonStyle(.plain)
             // Not .disabled: that dims the button and lets the page show through it.
