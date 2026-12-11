@@ -54,4 +54,12 @@ describe("grantPlayback", () => {
     await expect(grantPlayback(deps(), { ...input, kind: "x" as never })).rejects.toMatchObject({ code: "invalid-argument" });
     await expect(grantPlayback(deps(), { ...input, signedTransaction: "" })).rejects.toMatchObject({ code: "invalid-argument" });
   });
+
+  it("keeps Android purchases apart and asks the verifier about the song's product", async () => {
+    const asked: string[] = [];
+    const d = deps({ platform: "android", verify: async (_, productId) => { asked.push(productId); return { productId, bundleId: "app.bundle", originalTransactionId: "GPA.1" }; } });
+    await grantPlayback(d, input);
+    expect(asked).toEqual(["prod1"]);
+    expect(d.saved["android_GPA.1"]).toEqual(["dev1"]);
+  });
 });

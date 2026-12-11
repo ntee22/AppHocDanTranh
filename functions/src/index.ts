@@ -5,6 +5,7 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { makeAppleVerifier } from "./apple";
 import { parseCatalog } from "./catalog";
 import { signStreamToken } from "./cloudflare";
+import { makePlayVerifier } from "./play";
 import { GrantError, grantPlayback } from "./grant";
 
 initializeApp();
@@ -17,6 +18,8 @@ const PREMIUM_CATALOG = defineSecret("PREMIUM_CATALOG"); // {"su_thanh_hoa":{"pr
 const APPLE_APP_ID = defineString("APPLE_APP_ID", { default: "" });
 const IOS_BUNDLE_ID = defineString("IOS_BUNDLE_ID", { default: "hocdantranh.vn.HocDanTranh-Guzheng-DanThanh" });
 
+const ANDROID_PACKAGE = defineString("ANDROID_PACKAGE", { default: "vn.hocdantranh.guzheng" });
+
 const TOKEN_TTL_SECONDS = 2 * 60 * 60;
 
 export const getPlaybackToken = onCall(
@@ -26,15 +29,21 @@ export const getPlaybackToken = onCall(
     const db = getFirestore();
     const entitlement = (id: string) => db.collection("entitlements").doc(id);
 
+    // Builds before Android existed send no platform; they are all iOS.
+    const platform = data.platform === "android" ? "android" : "ios";
+
     try {
       return await grantPlayback(
         {
           catalog: parseCatalog(PREMIUM_CATALOG.value()),
-          bundleId: IOS_BUNDLE_ID.value(),
-          verify: makeAppleVerifier(IOS_BUNDLE_ID.value(), Number(APPLE_APP_ID.value()) || undefined),
+          platform,
+          bundleId: platform === "android" ? ANDROID_PACKAGE.value() : IOS_BUNDLE_ID.value(),
+          verify: platform === "android"
+            ? makePlayVerifier(ANDROID_PACKAGE.value())
+            : makeAppleVerifier(IOS_BUNDLE_ID.value(), Number(APPLE_APP_ID.value()) || undefined),
           loadDevices: async (id) => ((await entitlement(id).get()).get("devices") as string[] | undefined) ?? [],
           saveDevices: async (id, devices) => {
-            await entitlement(id).set({ platform: "ios", devices, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+            await entitlement(id).set({ platform, devices, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
           },
           sign: (videoUID) =>
             signStreamToken({

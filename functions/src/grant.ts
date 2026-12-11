@@ -3,7 +3,7 @@ import { type Catalog, type PlaybackKind, resolveUID } from "./catalog";
 import { playbackURL } from "./cloudflare";
 import { registerDevice } from "./devices";
 
-export type ErrorCode = "invalid-argument" | "not-found" | "unauthenticated" | "permission-denied" | "resource-exhausted";
+export type ErrorCode = "invalid-argument" | "not-found" | "unauthenticated" | "permission-denied" | "resource-exhausted" | "unavailable";
 
 export class GrantError extends Error {
   constructor(public code: ErrorCode, message: string) { super(message); }
@@ -19,8 +19,10 @@ export interface VerifiedTransaction {
 export interface Deps {
   catalog: Catalog;
   bundleId: string;
-  /** Verifies Apple's signature on a StoreKit 2 signed transaction (JWS) and returns its payload. */
-  verify: (signedTransaction: string) => Promise<VerifiedTransaction>;
+  /** Which store sold it; also keeps the two stores' device lists apart. Defaults to iOS. */
+  platform?: "ios" | "android";
+  /** Checks the store's proof of purchase: a StoreKit 2 JWS on iOS, a purchase token on Android. */
+  verify: (signedTransaction: string, productId: string) => Promise<VerifiedTransaction>;
   loadDevices: (entitlementId: string) => Promise<string[]>;
   saveDevices: (entitlementId: string, devices: string[]) => Promise<void>;
   sign: (videoUID: string) => string;
@@ -46,14 +48,17 @@ export async function grantPlayback(d: Deps, i: GrantInput) {
   catch { throw new GrantError("not-found", "unknown song"); }
 
   let tx: VerifiedTransaction;
-  try { tx = await d.verify(i.signedTransaction); }
-  catch { throw new GrantError("unauthenticated", "transaction could not be verified"); }
+  try { tx = await d.verify(i.signedTransaction, resolved.productId); }
+  catch (e) {
+    if (e instanceof GrantError) throw e;
+    throw new GrantError("unauthenticated", "transaction could not be verified");
+  }
 
   if (tx.bundleId !== d.bundleId || tx.productId !== resolved.productId || tx.revocationDate || !tx.originalTransactionId) {
     throw new GrantError("permission-denied", "this purchase does not unlock this song");
   }
 
-  const entitlementId = `ios_${tx.originalTransactionId}`;
+  const entitlementId = `${d.platform ?? "ios"}_${tx.originalTransactionId}`;
   const { allowed, devices } = registerDevice(await d.loadDevices(entitlementId), i.deviceId);
   if (!allowed) throw new GrantError("resource-exhausted", "too many devices for this purchase");
   await d.saveDevices(entitlementId, devices);
