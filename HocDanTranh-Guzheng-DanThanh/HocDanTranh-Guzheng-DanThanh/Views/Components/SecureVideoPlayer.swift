@@ -117,6 +117,9 @@ struct SecureVideoPlayer: View {
             Spacer()
             HStack {
                 Spacer()
+                if let player = playerManager.player {
+                    MuteButton(player: player, size: 32)
+                }
                 Button {
                     showFullscreen = true
                 } label: {
@@ -276,6 +279,29 @@ class SecurePlayerManager: ObservableObject {
     }
 }
 
+// MARK: - Mute
+
+private struct MuteButton: View {
+    let player: AVPlayer
+    let size: CGFloat
+    @State private var isMuted = false
+
+    var body: some View {
+        Button {
+            player.isMuted.toggle()
+        } label: {
+            Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(.white)
+                .frame(width: size, height: size)
+                .background(Circle().fill(Color.black.opacity(0.5)))
+        }
+        .accessibilityLabel(isMuted ? "Bật tiếng" : "Tắt tiếng")
+        // Follow the player, so the system's own mute control stays in step.
+        .onReceive(player.publisher(for: \.isMuted).receive(on: DispatchQueue.main)) { isMuted = $0 }
+    }
+}
+
 // MARK: - Fullscreen player
 
 /// Same player, full screen, still carrying the buyer's watermark and the recording cover.
@@ -312,6 +338,7 @@ private struct FullscreenPlayerView: View {
                                 .background(Circle().fill(Color.black.opacity(0.5)))
                         }
                         .accessibilityLabel("Đóng")
+                        MuteButton(player: player, size: 40)
                         Spacer()
                     }
                     .padding(.leading, 16)

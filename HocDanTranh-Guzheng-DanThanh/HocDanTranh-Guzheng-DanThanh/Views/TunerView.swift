@@ -128,6 +128,8 @@ class TunerEngine: ObservableObject {
         stopReferencePlayback()
         pitchEngine?.stop()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // Left on .record, every video opened afterwards would be silent.
+        AppAudio.usePlayback()
     }
 
     func selectString(_ id: Int) {
