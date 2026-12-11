@@ -22,6 +22,7 @@ struct SecureVideoPlayer: View {
     @State private var watermarkPosition: CGPoint = .zero
     @State private var playerSize: CGSize = .zero
     @State private var isScreenCaptured = ScreenCapture.isCaptured
+    @State private var showFullscreen = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -46,9 +47,10 @@ struct SecureVideoPlayer: View {
                         .allowsHitTesting(false)
                 }
 
-                // Custom Controls
+                // The system player draws its own play/pause/scrubber and hides them after
+                // a moment, so the picture stays clear. Only fullscreen is added here.
                 if playerManager.player != nil {
-                    customControls
+                    expandButton
                 }
             }
             .background(Color.black)
@@ -57,7 +59,15 @@ struct SecureVideoPlayer: View {
                 isScreenCaptured = ScreenCapture.isCaptured
                 if isScreenCaptured { playerManager.pause() }
             }
-            .onDisappear { playerManager.pause() }
+            // Presenting the fullscreen cover can fire onDisappear: don't pause for that.
+            .onDisappear { if !showFullscreen { playerManager.pause() } }
+            .fullScreenCover(isPresented: $showFullscreen) {
+                if let player = playerManager.player {
+                    FullscreenPlayerView(player: player, watermarkID: playerManager.watermarkID) {
+                        showFullscreen = false
+                    }
+                }
+            }
             .onChange(of: geometry.size) { _, newSize in
                 // The player can resize (e.g. iPhone Duo fold/unfold) —
                 // re-anchor so the watermark never ends up outside it.
@@ -100,26 +110,26 @@ struct SecureVideoPlayer: View {
             .shadow(color: .black.opacity(0.5), radius: 2)
     }
 
-    // MARK: - Custom Controls
+    // MARK: - Fullscreen
 
-    private var customControls: some View {
+    private var expandButton: some View {
         VStack {
             Spacer()
-
-            HStack(spacing: 24) {
-                Button {
-                    playerManager.togglePlayPause()
-                } label: {
-                    Image(systemName: playerManager.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.title2)
-                        .foregroundColor(.white)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(Color.primaryTeal))
-                }
-
+            HStack {
                 Spacer()
+                Button {
+                    showFullscreen = true
+                } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(Color.black.opacity(0.5)))
+                }
+                .accessibilityLabel("Toàn màn hình")
             }
-            .padding()
+            .padding(.trailing, 10)
+            .padding(.bottom, 60)   // clears the system scrubber
         }
     }
 
@@ -214,6 +224,7 @@ class SecurePlayerManager: ObservableObject {
     @Published var isPlaying = false
     @Published var errorMessage: String?
     @Published var watermarkID = ""
+    private var statusObserver: AnyCancellable?
 
     func loadVideo(songId: String) async {
         isLoading = true
@@ -224,6 +235,12 @@ class SecurePlayerManager: ObservableObject {
             watermarkID = grant.watermarkID
             let newPlayer = VideoManager.shared.createSecurePlayer(with: grant.url)
             setupPlayerObserver(newPlayer)
+            PlaybackCoordinator.shared.register("video") { [weak self] in self?.pause() }
+            statusObserver = newPlayer.publisher(for: \.timeControlStatus)
+                .receive(on: DispatchQueue.main)
+                .sink { status in
+                    if status == .playing { PlaybackCoordinator.shared.didStartPlaying("video") }
+                }
             player = newPlayer
             isLoading = false
         } catch {
@@ -255,6 +272,80 @@ class SecurePlayerManager: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             self?.isPlaying = player.timeControlStatus == .playing
+        }
+    }
+}
+
+// MARK: - Fullscreen player
+
+/// Same player, full screen, still carrying the buyer's watermark and the recording cover.
+private struct FullscreenPlayerView: View {
+    let player: AVPlayer
+    let watermarkID: String
+    let onClose: () -> Void
+
+    @State private var isCaptured = ScreenCapture.isCaptured
+    @State private var tagPosition = CGPoint(x: 90, y: 110)
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Color.black.ignoresSafeArea()
+                VideoPlayer(player: player)
+                    .ignoresSafeArea()
+
+                Text(watermarkID)
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.4))
+                    .padding(8)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.3)))
+                    .position(tagPosition)
+                    .allowsHitTesting(false)
+
+                VStack {
+                    HStack {
+                        Button(action: onClose) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundColor(.white)
+                                .frame(width: 40, height: 40)
+                                .background(Circle().fill(Color.black.opacity(0.5)))
+                        }
+                        .accessibilityLabel("Đóng")
+                        Spacer()
+                    }
+                    .padding(.leading, 16)
+                    .padding(.top, 8)
+                    Spacer()
+                }
+
+                if isCaptured {
+                    VStack(spacing: 12) {
+                        Image(systemName: "record.circle").font(.system(size: 36))
+                        Text("Không thể xem khi đang quay màn hình")
+                            .font(.callout)
+                            .multilineTextAlignment(.center)
+                    }
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.black.ignoresSafeArea())
+                }
+            }
+            .task(id: geo.size) {
+                // Move the tag every few seconds so it can't be cropped out of a recording.
+                while !Task.isCancelled {
+                    let w = geo.size.width, h = geo.size.height
+                    let spots = [CGPoint(x: 100, y: 120), CGPoint(x: w - 100, y: 120),
+                                 CGPoint(x: 100, y: h * 0.45), CGPoint(x: w - 100, y: h * 0.45),
+                                 CGPoint(x: w / 2, y: h - 160)]
+                    withAnimation(.easeInOut(duration: 3)) { tagPosition = spots.randomElement() ?? tagPosition }
+                    try? await Task.sleep(nanoseconds: 8_000_000_000)
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
+            isCaptured = ScreenCapture.isCaptured
+            if isCaptured { player.pause() }
         }
     }
 }

@@ -17,6 +17,7 @@ struct PremiumSongDetailView: View {
     @ObservedObject private var payment = PaymentManager.shared
     @State private var errorMessage: String?
     @State private var showFireworks = false
+    @State private var restoreMessage: String?
 
     /// Selling turns on with the IAP flag; until then the button only says "coming soon".
     private var isOnSale: Bool { FeatureFlags.iapEnabled }
@@ -50,10 +51,19 @@ struct PremiumSongDetailView: View {
         .safeAreaInset(edge: .bottom) { if !isPurchased { buyBar } }
         .overlay {
             if showFireworks {
-                FireworksView()
-                    .ignoresSafeArea()
+                UnlockCelebrationView(
+                    title: isEnglish ? "Unlocked!" : "Đã mở khóa!",
+                    subtitle: isEnglish ? "The full video and the beat are ready"
+                                        : "Video đầy đủ và nhạc beat đã sẵn sàng")
                     .transition(.opacity)
             }
+        }
+        .alert(isEnglish ? "Restore purchases" : "Khôi phục giao dịch",
+               isPresented: Binding(get: { restoreMessage != nil },
+                                    set: { if !$0 { restoreMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(restoreMessage ?? "")
         }
         .alert(isEnglish ? "Purchase failed" : "Không mua được",
                isPresented: Binding(get: { errorMessage != nil },
@@ -240,8 +250,8 @@ struct PremiumSongDetailView: View {
         Celebration.haptic()
         withAnimation(.easeIn(duration: 0.2)) { showFireworks = true }
         Task {
-            try? await Task.sleep(nanoseconds: 3_400_000_000)
-            withAnimation(.easeOut(duration: 0.4)) { showFireworks = false }
+            try? await Task.sleep(nanoseconds: 4_800_000_000)
+            withAnimation(.easeOut(duration: 0.5)) { showFireworks = false }
         }
     }
 
@@ -332,8 +342,7 @@ struct PremiumSongDetailView: View {
             if isOnSale {
                 Button(isEnglish ? "Restore purchases" : "Khôi phục giao dịch") {
                     Task {
-                        do { try await payment.restorePurchases() }
-                        catch { errorMessage = error.localizedDescription }
+                        restoreMessage = await payment.restorePurchasesWithMessage(isEnglish: isEnglish)
                     }
                 }
                 .font(.system(size: 12))

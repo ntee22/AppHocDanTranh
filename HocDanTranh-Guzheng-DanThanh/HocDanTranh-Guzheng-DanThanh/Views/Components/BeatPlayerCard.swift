@@ -82,6 +82,7 @@ private final class BeatPlayerModel: ObservableObject {
     @Published var isPlaying = false
     @Published var errorMessage: String?
     private var player: AVPlayer?
+    private var statusObserver: AnyCancellable?
 
     func load(songId: String) async {
         isLoading = true
@@ -89,7 +90,16 @@ private final class BeatPlayerModel: ObservableObject {
         defer { isLoading = false }
         do {
             let grant = try await PlaybackServiceProvider.current.grant(songId: songId, kind: .beat)
-            player = VideoManager.shared.createSecurePlayer(with: grant.url)
+            let newPlayer = VideoManager.shared.createSecurePlayer(with: grant.url)
+            PlaybackCoordinator.shared.register("beat") { [weak self] in self?.pause() }
+            // Follow the real player state, so the button also flips when the video takes over.
+            statusObserver = newPlayer.publisher(for: \.timeControlStatus)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] status in
+                    self?.isPlaying = status == .playing
+                    if status == .playing { PlaybackCoordinator.shared.didStartPlaying("beat") }
+                }
+            player = newPlayer
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -97,8 +107,7 @@ private final class BeatPlayerModel: ObservableObject {
 
     func toggle() {
         guard let player else { return }
-        if isPlaying { player.pause() } else { player.play() }
-        isPlaying.toggle()
+        if player.timeControlStatus == .paused { player.play() } else { player.pause() }
     }
 
     func pause() {

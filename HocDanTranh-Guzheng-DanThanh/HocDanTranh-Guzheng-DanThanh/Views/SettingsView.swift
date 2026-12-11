@@ -9,6 +9,7 @@ import SwiftUI
 import UIKit
 
 struct SettingsView: View {
+    @State private var restoreMessage: String?
 
     @AppStorage("appLanguage") private var appLanguage: String = "vi"
     @AppStorage("tunerSensitivity") private var tunerSensitivity: String = "medium"
@@ -57,6 +58,13 @@ struct SettingsView: View {
     var body: some View {
         ZStack {
             PaperBackground()
+                .alert(isEnglish ? "Restore purchases" : "Khôi phục giao dịch",
+                       isPresented: Binding(get: { restoreMessage != nil },
+                                            set: { if !$0 { restoreMessage = nil } })) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(restoreMessage ?? "")
+                }
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -212,7 +220,9 @@ struct SettingsView: View {
                                 title: isEnglish ? "Restore purchases" : "Khôi phục giao dịch",
                                 subtitle: isEnglish ? "Bought on this Apple ID" : "Đã mua trên Apple ID này"
                             ) {
-                                Task { try? await PaymentManager.shared.restorePurchases() }
+                                Task {
+                                    restoreMessage = await PaymentManager.shared.restorePurchasesWithMessage(isEnglish: isEnglish)
+                                }
                             }
                         }
                     }

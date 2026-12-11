@@ -158,6 +158,37 @@ class PaymentManager: ObservableObject {
         await updatePurchasedProducts()
     }
 
+    /// Re-syncs with the App Store (asks the user to sign in) and returns a message to show.
+    /// A cancelled sign-in returns nil: the user backed out, so there is nothing to say.
+    func restorePurchasesWithMessage(isEnglish: Bool) async -> String? {
+        guard FeatureFlags.iapEnabled else { return nil }
+        isProcessing = true
+        defer { isProcessing = false }
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+        await updatePurchasedProducts()
+        let titles = ownedTitles()
+        if titles.isEmpty {
+            return isEnglish ? "No purchases were found on this Apple ID."
+                             : "Không tìm thấy giao dịch nào trên Apple ID này."
+        }
+        let list = titles.joined(separator: ", ")
+        return isEnglish ? "Restored: \(list). Your content is ready."
+                         : "Đã khôi phục: \(list). Nội dung đã sẵn sàng."
+    }
+
+    /// Names of what this Apple ID owns, for the restore message.
+    private func ownedTitles() -> [String] {
+        var titles = PremiumSong.catalog.filter { hasPurchased($0) }.map(\.title)
+        if hasPurchasedCourse { titles.append("Khóa học") }
+        return titles
+    }
+
     // MARK: - Check Access
 
     func hasPurchased(_ productID: String) -> Bool {
