@@ -66,6 +66,8 @@ struct SecureVideoPlayer: View {
                     FullscreenPlayerView(player: player, watermarkID: playerManager.watermarkID) {
                         showFullscreen = false
                     }
+                    // Dragging it down uncovers the lesson page, not a blank sheet.
+                    .presentationBackground(.clear)
                 }
             }
             .onChange(of: geometry.size) { _, newSize in
@@ -312,6 +314,24 @@ private struct FullscreenPlayerView: View {
 
     @State private var isCaptured = ScreenCapture.isCaptured
     @State private var tagPosition = CGPoint(x: 90, y: 110)
+    /// Gesture state snaps back by itself, also when the system cancels the drag.
+    @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.25)))
+    private var dragOffset: CGFloat = 0
+
+    /// Swipe down to close, as in the system's own video player. Mostly-sideways drags are
+    /// left alone so scrubbing still works.
+    private var swipeToClose: some Gesture {
+        DragGesture(minimumDistance: 20, coordinateSpace: .global)
+            .updating($dragOffset) { value, offset, _ in
+                let down = value.translation.height
+                offset = down > abs(value.translation.width) ? down : 0
+            }
+            .onEnded { value in
+                let down = value.translation.height
+                guard down > abs(value.translation.width) else { return }
+                if down > 120 || value.predictedEndTranslation.height > 300 { onClose() }
+            }
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -370,6 +390,8 @@ private struct FullscreenPlayerView: View {
                 }
             }
         }
+        .offset(y: dragOffset)
+        .simultaneousGesture(swipeToClose)
         .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
             isCaptured = ScreenCapture.isCaptured
             if isCaptured { player.pause() }
