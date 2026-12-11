@@ -14,8 +14,9 @@ object FeatureFlags {
      * While false: Play Billing never connects, paid lessons read "Coming soon", and no price,
      * buy button, purchase sheet or restore row is reachable anywhere.
      *
-     * To turn on: create `course_basic_1490k` (one-time product) in Play Console, set this to
-     * true, bump versionCode, release. Mirror of iOS `FeatureFlags.iapEnabled`.
+     * On since 1.4.0 for the premium song `song_suthanhhoa_combo`. Lessons 8–16 have no video
+     * yet, so they stay "coming soon" and `course_basic_1490k` is not offered.
+     * Mirror of iOS `FeatureFlags.iapEnabled`.
      */
-    const val IAP_ENABLED = false
+    const val IAP_ENABLED = true
 }

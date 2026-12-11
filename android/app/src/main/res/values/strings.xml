@@ -181,4 +181,25 @@
     <string name="settings_sensitivity_hint_low">Khóa chậm — ổn định nhất, ít báo nhầm.</string>
     <string name="settings_sensitivity_hint_medium">Tốc độ khóa cân bằng — khuyến nghị.</string>
     <string name="settings_sensitivity_hint_high">Khóa nhanh — phản hồi nhanh nhưng có thể báo sớm.</string>
+    <string name="playback_not_purchased">Bạn chưa mở khóa bài này.</string>
+    <string name="playback_too_many_devices">Gói này đã dùng trên quá 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy.</string>
+    <string name="playback_unavailable">Chưa thể phát lúc này. Vui lòng thử lại sau.</string>
+    <string name="premium_unlock_price">Mở khóa · %1$s</string>
+    <string name="premium_owned">Đã mở khóa</string>
+    <string name="premium_beat_title">Nhạc beat</string>
+    <string name="premium_beat_body">Đánh theo như biểu diễn thật</string>
+    <string name="premium_retry">Thử lại</string>
+    <string name="premium_mute">Tắt tiếng</string>
+    <string name="premium_unmute">Bật tiếng</string>
+    <string name="premium_play">Phát</string>
+    <string name="premium_pause">Tạm dừng</string>
+    <string name="premium_unlocked_title">Đã mở khóa!</string>
+    <string name="premium_unlocked_body">Chúc bạn tập đàn thật vui</string>
+    <string name="premium_restore_none">Không tìm thấy giao dịch nào trên tài khoản Google Play này.</string>
+    <string name="premium_restore_done">Đã khôi phục: %1$s. Nội dung đã sẵn sàng.</string>
+    <string name="premium_restore_failed">Chưa kết nối được Google Play. Vui lòng thử lại.</string>
+    <string name="premium_store_unavailable">Chưa lấy được giá từ Google Play. Vui lòng thử lại.</string>
+    <string name="premium_beat_position">Vị trí nhạc beat</string>
+    <string name="premium_back_10">Lùi 10 giây</string>
+    <string name="premium_forward_10">Tới 10 giây</string>
 </resources>

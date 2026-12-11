@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import vn.hocdantranh.guzheng.data.billing.BillingRepository
 import vn.hocdantranh.guzheng.data.prefs.AppPrefs
 import vn.hocdantranh.guzheng.ui.LocaleController
 import vn.hocdantranh.guzheng.ui.MainScaffold
@@ -34,6 +35,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val billing = BillingRepository.get(this)
+        if (BuildConfig.DEBUG) billing.simulatePurchased = intent.getBooleanExtra("simulatePurchased", false)
+        billing.start()
 
         // Apply the stored language unconditionally.
         //

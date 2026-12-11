@@ -30,7 +30,7 @@ import androidx.navigation.navArgument
 import vn.hocdantranh.guzheng.data.premium.PremiumCatalog
 import vn.hocdantranh.guzheng.ui.lessons.LessonDetailRoute
 import vn.hocdantranh.guzheng.ui.lessons.LessonsRoute
-import vn.hocdantranh.guzheng.ui.premium.PremiumSongDetailScreen
+import vn.hocdantranh.guzheng.ui.premium.PremiumSongDetailRoute
 import vn.hocdantranh.guzheng.ui.settings.SettingsTabRoute
 import vn.hocdantranh.guzheng.ui.sheet.SheetPageZoomScreen
 import vn.hocdantranh.guzheng.ui.sheet.SheetRoute
@@ -131,7 +131,7 @@ fun MainScaffold() {
                 // An unknown id (stale deep link): pop rather than show an empty screen.
                 LaunchedEffect(song) { if (song == null) navController.popBackStack() }
                 if (song != null) {
-                    PremiumSongDetailScreen(song = song, onBack = { navController.popBackStack() })
+                    PremiumSongDetailRoute(song = song, onBack = { navController.popBackStack() })
                 }
             }
 

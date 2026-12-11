@@ -1,6 +1,12 @@
 package vn.hocdantranh.guzheng.ui.premium
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Schedule
@@ -29,6 +36,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,7 +64,8 @@ import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /**
  * Detail for a paid song: free trailer, what's included, and the buy bar.
- * Mirrors iOS `PremiumSongDetailView`; phase 1, so the button reads "coming soon".
+ * Once [owned], the full video takes the trailer's place and the beat sits under the title.
+ * Mirrors iOS `PremiumSongDetailView`.
  */
 @Composable
 fun PremiumSongDetailScreen(
@@ -62,6 +73,13 @@ fun PremiumSongDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     isOnSale: Boolean = FeatureFlags.IAP_ENABLED,
+    owned: Boolean = false,
+    price: String? = null,
+    message: String? = null,
+    onBuy: () -> Unit = {},
+    onRestore: () -> Unit = {},
+    fullVideo: @Composable (Modifier) -> Unit = {},
+    beat: @Composable (Modifier) -> Unit = {},
     trailer: @Composable (Modifier) -> Unit = { YouTubeLessonPlayer(song.trailerVideoId, it) },
 ) {
     Box(modifier.fillMaxSize()) {
@@ -77,24 +95,32 @@ fun PremiumSongDetailScreen(
                         Box(Modifier.weight(0.42f).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                             // Open foldables are wider than tall: size the 9:16 trailer from
                             // the height, or it overflows over the top bar.
-                            Trailer(trailer, Modifier.fillMaxHeight().widthIn(max = 320.dp), fitHeight = true)
+                            if (owned) {
+                                fullVideo(Modifier.fillMaxHeight().widthIn(max = 320.dp).aspectRatio(9f / 16f, matchHeightConstraintsFirst = true))
+                            } else {
+                                Trailer(trailer, Modifier.fillMaxHeight().widthIn(max = 320.dp), fitHeight = true)
+                            }
                         }
                         Spacer(Modifier.size(24.dp))
                         Column(Modifier.weight(0.58f).verticalScroll(rememberScrollState())) {
-                            Details(song, horizontalPadding = 0.dp)
+                            Details(song, horizontalPadding = 0.dp, owned, beat)
                         }
                     }
                 } else {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         Box(Modifier.fillMaxWidth().padding(top = 16.dp), contentAlignment = Alignment.Center) {
-                            Trailer(trailer, Modifier.widthIn(max = 230.dp))
+                            if (owned) {
+                                fullVideo(Modifier.padding(horizontal = 16.dp).fillMaxWidth().widthIn(max = 420.dp).aspectRatio(9f / 16f))
+                            } else {
+                                Trailer(trailer, Modifier.widthIn(max = 230.dp))
+                            }
                         }
-                        Details(song, horizontalPadding = 24.dp)
+                        Details(song, horizontalPadding = 24.dp, owned, beat)
                     }
                 }
             }
 
-            BuyBar(isOnSale)
+            if (!owned) BuyBar(isOnSale, price, message, onBuy, onRestore)
         }
     }
 }
@@ -154,7 +180,12 @@ private fun Trailer(
 }
 
 @Composable
-private fun Details(song: PremiumSong, horizontalPadding: Dp) {
+private fun Details(
+    song: PremiumSong,
+    horizontalPadding: Dp,
+    owned: Boolean,
+    beat: @Composable (Modifier) -> Unit,
+) {
     Column(Modifier.padding(horizontal = horizontalPadding).padding(top = 22.dp, bottom = 24.dp)) {
         PremiumBadge()
         Spacer(Modifier.height(8.dp))
@@ -176,6 +207,7 @@ private fun Details(song: PremiumSong, horizontalPadding: Dp) {
         }
         Spacer(Modifier.height(8.dp))
         Text(song.description, color = VintageColors.inkSoft, fontSize = 15.sp, lineHeight = 22.sp)
+        if (owned) beat(Modifier.padding(top = 16.dp))
 
         BrushDivider(Modifier.padding(vertical = 18.dp))
 
@@ -190,7 +222,7 @@ private fun Details(song: PremiumSong, horizontalPadding: Dp) {
                 .border(1.dp, VintageColors.vintageGold.copy(alpha = 0.4f), shape)
         ) {
             song.includes.forEachIndexed { index, item ->
-                IncludeRow(item)
+                IncludeRow(item, owned)
                 if (index < song.includes.lastIndex) {
                     HorizontalDivider(
                         Modifier.padding(start = 58.dp),
@@ -203,7 +235,7 @@ private fun Details(song: PremiumSong, horizontalPadding: Dp) {
 }
 
 @Composable
-private fun IncludeRow(item: PremiumInclude) {
+private fun IncludeRow(item: PremiumInclude, owned: Boolean) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -217,14 +249,32 @@ private fun IncludeRow(item: PremiumInclude) {
         }
         Column(Modifier.weight(1f)) {
             Text(item.title, color = VintageColors.inkDark, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text(item.detail, color = VintageColors.inkMuted, fontSize = 12.sp)
+            Text(if (owned) item.ownedDetail else item.detail, color = VintageColors.inkMuted, fontSize = 12.sp)
         }
-        Icon(Icons.Filled.Lock, null, tint = VintageColors.inkMuted.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
+        Icon(
+            if (owned) Icons.Filled.CheckCircle else Icons.Filled.Lock,
+            if (owned) stringResource(R.string.premium_owned) else null,
+            tint = if (owned) VintageColors.woodDark else VintageColors.inkMuted.copy(alpha = 0.7f),
+            modifier = Modifier.size(if (owned) 18.dp else 14.dp),
+        )
     }
 }
 
 @Composable
-private fun BuyBar(isOnSale: Boolean) {
+private fun BuyBar(
+    isOnSale: Boolean,
+    price: String?,
+    message: String?,
+    onBuy: () -> Unit,
+    onRestore: () -> Unit,
+) {
+    // A slow breathing glow draws the eye to the unlock button, as on iOS.
+    val glow by rememberInfiniteTransition(label = "buy").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1_400), RepeatMode.Reverse),
+        label = "glow",
+    )
     Column(
         Modifier
             .fillMaxWidth()
@@ -237,9 +287,16 @@ private fun BuyBar(isOnSale: Boolean) {
             Modifier
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
+                .then(
+                    if (isOnSale) {
+                        Modifier.border(2.dp, VintageColors.vintageGold.copy(alpha = glow), RoundedCornerShape(50))
+                    } else {
+                        Modifier
+                    }
+                )
                 .clip(RoundedCornerShape(50))
                 .background(if (isOnSale) VintageColors.woodDark else VintageColors.inkMuted)
-                // Phase 3: launch Play Billing for song.productId here.
+                .clickable(enabled = isOnSale, onClick = onBuy)
                 .padding(vertical = 14.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
@@ -252,7 +309,11 @@ private fun BuyBar(isOnSale: Boolean) {
             )
             Spacer(Modifier.size(8.dp))
             Text(
-                stringResource(if (isOnSale) R.string.premium_unlock else R.string.premium_coming_soon),
+                if (isOnSale && price != null) {
+                    stringResource(R.string.premium_unlock_price, price)
+                } else {
+                    stringResource(if (isOnSale) R.string.premium_unlock else R.string.premium_coming_soon)
+                },
                 color = VintageColors.paper,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
@@ -264,5 +325,13 @@ private fun BuyBar(isOnSale: Boolean) {
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 6.dp),
         )
+        if (message != null) {
+            Text(message, color = VintageColors.woodDark, fontSize = 12.sp, textAlign = TextAlign.Center)
+        }
+        if (isOnSale) {
+            TextButton(onClick = onRestore) {
+                Text(stringResource(R.string.purchase_restore), color = VintageColors.inkMuted, fontSize = 12.sp)
+            }
+        }
     }
 }

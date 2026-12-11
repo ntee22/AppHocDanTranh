@@ -30,6 +30,13 @@ import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import vn.hocdantranh.guzheng.FeatureFlags
+import vn.hocdantranh.guzheng.data.billing.BillingRepository
+import vn.hocdantranh.guzheng.data.premium.isUnlocked
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +61,9 @@ fun PremiumSongShelf(
     onSongClick: (PremiumSong) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val billing = remember(context) { BillingRepository.get(context) }
+    val owned by billing.ownedProducts.collectAsStateWithLifecycle()
     Column(modifier.fillMaxWidth().padding(bottom = 18.dp)) {
         Column(Modifier.padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             PremiumBadge()
@@ -75,7 +85,8 @@ fun PremiumSongShelf(
                 contentPadding = PaddingValues(vertical = 4.dp),
             ) {
                 items(songs, key = { it.id }) { song ->
-                    PremiumSongCard(song, Modifier.width(cardWidth)) { onSongClick(song) }
+                    val isOwned = billing.simulatePurchased || isUnlocked(song, owned, FeatureFlags.IAP_ENABLED)
+                    PremiumSongCard(song, isOwned, Modifier.width(cardWidth)) { onSongClick(song) }
                 }
             }
         }
@@ -83,7 +94,7 @@ fun PremiumSongShelf(
 }
 
 @Composable
-private fun PremiumSongCard(song: PremiumSong, modifier: Modifier, onClick: () -> Unit) {
+private fun PremiumSongCard(song: PremiumSong, owned: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
@@ -149,7 +160,7 @@ private fun PremiumSongCard(song: PremiumSong, modifier: Modifier, onClick: () -
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.premium_view_details),
+                    stringResource(if (owned) R.string.premium_owned else R.string.premium_view_details),
                     color = VintageColors.woodDark,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,

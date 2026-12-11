@@ -1,5 +1,6 @@
 package vn.hocdantranh.guzheng.ui.settings
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -11,6 +12,7 @@ import vn.hocdantranh.guzheng.FeatureFlags
 import vn.hocdantranh.guzheng.data.billing.BillingRepository
 import vn.hocdantranh.guzheng.data.prefs.AppPrefs
 import vn.hocdantranh.guzheng.ui.LocaleController
+import vn.hocdantranh.guzheng.ui.premium.restoreMessage
 
 /**
  * Owns the language preference so [SettingsScreen] stays a pure function of its inputs.
@@ -34,7 +36,11 @@ fun SettingsTabRoute() {
         tunerSensitivity = sensitivity,
         onTunerSensitivityChange = { value -> scope.launch { prefs.setTunerSensitivity(value) } },
         // Null hides the row: Apple and Google only expect a restore entry once selling is on.
-        onRestorePurchases = if (FeatureFlags.IAP_ENABLED) billing::restore else null,
+        onRestorePurchases = if (FeatureFlags.IAP_ENABLED) {
+            { scope.launch { Toast.makeText(context, restoreMessage(context, billing.restore()), Toast.LENGTH_LONG).show() } }
+        } else {
+            null
+        },
         onLanguageChange = { code ->
             scope.launch {
                 prefs.setLanguage(code)

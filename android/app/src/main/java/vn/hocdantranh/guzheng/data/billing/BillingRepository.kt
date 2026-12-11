@@ -46,10 +46,19 @@ class BillingRepository private constructor(
     private val _ownedProducts = MutableStateFlow<Set<String>>(emptySet())
     val ownedProducts: StateFlow<Set<String>> = _ownedProducts.asStateFlow()
 
-    private val _courseDetails = MutableStateFlow<ProductDetails?>(null)
+    private val _products = MutableStateFlow<Map<String, ProductDetails>>(emptyMap())
 
-    /** Localised product info for the purchase sheet; null until Play answers. */
-    val courseDetails: StateFlow<ProductDetails?> = _courseDetails.asStateFlow()
+    /** Localised product info by product ID; empty until Play answers. */
+    val products: StateFlow<Map<String, ProductDetails>> = _products.asStateFlow()
+
+    private val tokens = mutableMapOf<String, String>()
+
+    /** Debug builds only: pretend the premium song is owned, to try the unlocked screen. */
+    @Volatile
+    var simulatePurchased = false
+
+    /** Play's proof of purchase for [productId], which the playback server verifies. */
+    fun purchaseToken(productId: String): String? = tokens[productId]
 
     val ownsCourse: Boolean
         get() = _ownedProducts.value.any { it in BillingProducts.COURSE_GRANTING }
@@ -84,17 +93,19 @@ class BillingRepository private constructor(
         })
     }
 
-    /** Restore = re-query what Play says this account owns. */
-    fun restore() {
-        if (!enabled) return
-        scope.launch { refreshPurchases() }
+    /** Restore = re-query what Play says this account owns; null when Play can't be asked. */
+    suspend fun restore(): Set<String>? {
+        if (!enabled) return null
+        val billing = client ?: return null.also { start() }
+        if (!billing.isReady) return null.also { start() }
+        return if (refreshPurchases()) _ownedProducts.value else null
     }
 
-    /** Opens the Play purchase sheet for the course. No-op until details have loaded. */
-    fun launchCoursePurchase(activity: Activity): Boolean {
+    /** Opens the Play purchase sheet. False (and nothing shown) until details have loaded. */
+    fun launchPurchase(activity: Activity, productId: String): Boolean {
         if (!enabled) return false
         val billing = client ?: return false
-        val details = _courseDetails.value ?: return false
+        val details = _products.value[productId] ?: return false.also { start() }
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
@@ -112,6 +123,10 @@ class BillingRepository private constructor(
         if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
             scope.launch { handlePurchases(purchases, replace = false) }
         }
+        // Bought earlier on this account: pick the purchase up instead of leaving it locked.
+        if (result.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            scope.launch { refreshPurchases() }
+        }
         // USER_CANCELED and errors: nothing to record, the sheet already told the user.
     }
 
@@ -124,21 +139,20 @@ class BillingRepository private constructor(
         val billing = client ?: return
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
-                listOf(
+                BillingProducts.ALL.map { id ->
                     QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(BillingProducts.COURSE_BASIC)
+                        .setProductId(id)
                         .setProductType(BillingClient.ProductType.INAPP)
                         .build()
-                )
+                }
             )
             .build()
         val result = billing.queryProductDetails(params)
-        _courseDetails.value = result.productDetailsList
-            ?.firstOrNull { it.productId == BillingProducts.COURSE_BASIC }
+        _products.value = result.productDetailsList.orEmpty().associateBy { it.productId }
     }
 
-    private suspend fun refreshPurchases() {
-        val billing = client ?: return
+    private suspend fun refreshPurchases(): Boolean {
+        val billing = client ?: return false
         val result = billing.queryPurchasesAsync(
             QueryPurchasesParams.newBuilder()
                 .setProductType(BillingClient.ProductType.INAPP)
@@ -146,7 +160,9 @@ class BillingRepository private constructor(
         )
         if (result.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
             handlePurchases(result.purchasesList, replace = true)
+            return true
         }
+        return false
     }
 
     /**
@@ -155,9 +171,11 @@ class BillingRepository private constructor(
      */
     private suspend fun handlePurchases(purchases: List<Purchase>, replace: Boolean) {
         val owned = mutableSetOf<String>()
+        if (replace) tokens.clear()
         for (purchase in purchases) {
             if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) continue
             owned += purchase.products
+            purchase.products.forEach { tokens[it] = purchase.purchaseToken }
             if (!purchase.isAcknowledged) {
                 client?.acknowledgePurchase(
                     AcknowledgePurchaseParams.newBuilder()

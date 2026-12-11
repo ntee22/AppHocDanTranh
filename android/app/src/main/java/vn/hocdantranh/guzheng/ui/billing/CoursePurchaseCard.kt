@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.hocdantranh.guzheng.FeatureFlags
 import vn.hocdantranh.guzheng.R
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import vn.hocdantranh.guzheng.data.billing.BillingProducts
 import vn.hocdantranh.guzheng.data.billing.BillingRepository
 import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
@@ -50,7 +53,9 @@ fun CoursePurchaseCard(modifier: Modifier = Modifier) {
 
     val context = LocalContext.current
     val billing = remember { BillingRepository.get(context) }
-    val details by billing.courseDetails.collectAsStateWithLifecycle()
+    val products by billing.products.collectAsStateWithLifecycle()
+    val details = products[BillingProducts.COURSE_BASIC]
+    val scope = rememberCoroutineScope()
     val price = details?.oneTimePurchaseOfferDetails?.formattedPrice
 
     Column(
@@ -96,7 +101,7 @@ fun CoursePurchaseCard(modifier: Modifier = Modifier) {
         )
 
         Button(
-            onClick = { context.findActivity()?.let(billing::launchCoursePurchase) },
+            onClick = { context.findActivity()?.let { billing.launchPurchase(it, BillingProducts.COURSE_BASIC) } },
             enabled = details != null,
             colors = ButtonDefaults.buttonColors(containerColor = VintageColors.sageDark),
             modifier = Modifier.fillMaxWidth(),
@@ -111,7 +116,7 @@ fun CoursePurchaseCard(modifier: Modifier = Modifier) {
             )
         }
 
-        TextButton(onClick = billing::restore) {
+        TextButton(onClick = { scope.launch { billing.restore() } }) {
             Text(
                 text = stringResource(R.string.purchase_restore),
                 color = VintageColors.inkMuted,
