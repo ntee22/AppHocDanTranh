@@ -59,3 +59,30 @@ struct BookSequence: Equatable {
         return [left, left + 1]
     }
 }
+
+/// The white margins cut off a scan on a narrow screen, as fractions of its width and height.
+/// Measured over all 113 pages and kept below the smallest margin found, so no text is lost.
+/// Mirrors Android `PageMargins`.
+enum PageMargins {
+    static let left: CGFloat = 0.085
+    static let right: CGFloat = 0.055
+    static let top: CGFloat = 0.065
+    static let bottom: CGFloat = 0.035
+
+    /// One page that would be limited by the screen's width: trimming makes the text larger.
+    /// `scanAspect` is width over height.
+    static func trims(in size: CGSize, isSpread: Bool, scanAspect: CGFloat) -> Bool {
+        !isSpread && size.width > 0 && size.height / size.width > 1.05 / scanAspect
+    }
+
+    /// Width over height of a trimmed page.
+    static func trimmedAspect(_ scanAspect: CGFloat) -> CGFloat {
+        scanAspect * (1 - left - right) / (1 - top - bottom)
+    }
+
+    /// The part of an image that is kept.
+    static func cropRect(for size: CGSize) -> CGRect {
+        CGRect(x: size.width * left, y: size.height * top,
+               width: size.width * (1 - left - right), height: size.height * (1 - top - bottom)).integral
+    }
+}

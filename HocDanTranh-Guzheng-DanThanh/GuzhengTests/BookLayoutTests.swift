@@ -32,4 +32,15 @@ struct BookLayoutTests {
         #expect(open.clamp(0) == 1)
         #expect(BookLayout(pageCount: 90, size: CGSize(width: 402, height: 874)).clamp(100) == 90)
     }
+
+    @Test func narrowScreensTrimTheWhiteMargins() {
+        let scan: CGFloat = 1700.0 / 2404.0
+        // An outer Duo screen or a phone: the page is limited by width, so the margins go.
+        #expect(PageMargins.trims(in: CGSize(width: 402, height: 874), isSpread: false, scanAspect: scan))
+        // Room for the whole page at full height, or two pages: keep the margins.
+        #expect(!PageMargins.trims(in: CGSize(width: 600, height: 700), isSpread: false, scanAspect: scan))
+        #expect(!PageMargins.trims(in: CGSize(width: 900, height: 640), isSpread: true, scanAspect: scan))
+        // The trimmed page is a little narrower for its height than the scan.
+        #expect(abs(PageMargins.trimmedAspect(scan) - 0.676) < 0.01)
+    }
 }

@@ -105,10 +105,15 @@ final class PageCurlController: UIViewController {
         layoutBook()
     }
 
+    /// Whether pages are drawn without their white margins; set by the layout.
+    private var trimsMargins = false
+
     private func layoutBook() {
         scrollView.zoomScale = 1
         let bounds = view.bounds
-        let aspect = Self.pageAspect * (sequence.layout.isSpread ? 2 : 1)
+        let trims = PageMargins.trims(in: bounds.size, isSpread: sequence.layout.isSpread, scanAspect: Self.pageAspect)
+        let pageAspect = trims ? PageMargins.trimmedAspect(Self.pageAspect) : Self.pageAspect
+        let aspect = pageAspect * (sequence.layout.isSpread ? 2 : 1)
         let width = min(bounds.width, bounds.height * aspect).rounded(.down)
         let height = min(bounds.height, width / aspect).rounded(.down)
         bookView.frame = CGRect(x: 0, y: 0, width: width, height: height)
@@ -116,6 +121,13 @@ final class PageCurlController: UIViewController {
         pages?.view.frame = bookView.bounds
         centerBook()
         updateGestures()
+        if trims != trimsMargins {
+            trimsMargins = trims
+            // Redraw the pages on screen with or without their margins.
+            if let pages, !isTurning, !visibleSides.isEmpty {
+                pages.setViewControllers(visibleSides.map(makePage), direction: .forward, animated: false)
+            }
+        }
     }
 
     /// Insets keep the book in the middle while it is smaller than the screen.
@@ -171,6 +183,7 @@ final class PageCurlController: UIViewController {
         BookPageController(
             side: side, content: sequence.content(at: side), watermarkID: watermarkID,
             spineEdge: sequence.layout.isSpread ? (side % 2 == 0 ? .right : .left) : nil,
+            trimsMargins: trimsMargins,
             pageLabel: pageLabel, loadPage: loadPage, paywall: paywall
         )
     }

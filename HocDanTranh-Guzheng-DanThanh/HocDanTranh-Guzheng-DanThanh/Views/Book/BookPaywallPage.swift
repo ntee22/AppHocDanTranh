@@ -66,6 +66,8 @@ struct BookBuyButton: View {
     let book: Book
     let isEnglish: Bool
     let onMessage: (String) -> Void
+    /// Called once the store confirms this purchase; not after a cancel or "Ask to Buy".
+    var onBought: () -> Void = {}
 
     @ObservedObject private var payment = PaymentManager.shared
 
@@ -100,7 +102,12 @@ struct BookBuyButton: View {
                 await payment.loadProducts()
                 return
             }
-            do { try await payment.purchase(product) } catch { onMessage(error.localizedDescription) }
+            do {
+                try await payment.purchase(product)
+                if payment.hasPurchased(book) { onBought() }
+            } catch {
+                onMessage(error.localizedDescription)
+            }
         }
     }
 }

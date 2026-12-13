@@ -22,12 +22,16 @@ final class BookPageController: UIViewController {
     private var errorView: UIView?
     private var loading: Task<Void, Never>?
 
-    init(side: Int, content: BookPageContent, watermarkID: String?, spineEdge: UIRectEdge?,
+    /// Drawn without its white margins, on a narrow screen.
+    private let trimsMargins: Bool
+
+    init(side: Int, content: BookPageContent, watermarkID: String?, spineEdge: UIRectEdge?, trimsMargins: Bool = false,
          pageLabel: @escaping (Int) -> String, loadPage: @escaping (Int) async throws -> UIImage, paywall: @escaping () -> AnyView) {
         self.side = side
         self.content = content
         self.watermarkID = watermarkID
         self.spineEdge = spineEdge
+        self.trimsMargins = trimsMargins
         self.pageLabel = pageLabel
         self.loadPage = loadPage
         self.paywall = paywall
@@ -98,10 +102,17 @@ final class BookPageController: UIViewController {
             guard let self, !Task.isCancelled else { return }
             spinner.stopAnimating()
             switch result {
-            case .success(let image): imageView.image = image
+            case .success(let image): imageView.image = trimsMargins ? Self.trimmed(image) : image
             case .failure(let error): showError(error, page: page)
             }
         }
+    }
+
+    private static func trimmed(_ image: UIImage) -> UIImage {
+        guard let cg = image.cgImage else { return image }
+        let rect = PageMargins.cropRect(for: CGSize(width: cg.width, height: cg.height))
+        guard let cropped = cg.cropping(to: rect) else { return image }
+        return UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
     }
 
     private func showError(_ error: Error, page: Int) {

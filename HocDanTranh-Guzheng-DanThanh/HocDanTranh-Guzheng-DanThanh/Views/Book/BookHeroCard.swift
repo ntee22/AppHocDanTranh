@@ -11,6 +11,7 @@ struct BookHeroCard: View {
     @State private var bookFrame = CGRect.zero
     @State private var isReading = false
     @State private var message: String?
+    @State private var showsFireworks = false
 
     init(book: Book) {
         self.book = book
@@ -50,7 +51,7 @@ struct BookHeroCard: View {
                     .padding(.bottom, 12)
 
                 if !isOwned && FeatureFlags.iapEnabled {
-                    BookBuyButton(book: book, isEnglish: isEnglish) { message = $0 }
+                    BookBuyButton(book: book, isEnglish: isEnglish, onMessage: { message = $0 }, onBought: celebrate)
                         .padding(.bottom, 8)
                 }
                 Button(action: open) {
@@ -65,6 +66,14 @@ struct BookHeroCard: View {
                 .buttonStyle(.plain)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // On the text column: the reader's cover is already on the card.
+            .fullScreenCover(isPresented: $showsFireworks) {
+                UnlockCelebrationView(
+                    title: isEnglish ? "Unlocked!" : "Đã mở khóa!",
+                    subtitle: isEnglish ? "The whole book is yours, enjoy reading" : "Cả quyển sách đã mở, chúc bạn đọc vui")
+                    .allowsHitTesting(false)
+                    .presentationBackground(.clear)
+            }
         }
         .padding(.trailing, 12)
         .padding(.vertical, 8)
@@ -86,6 +95,18 @@ struct BookHeroCard: View {
         guard isOwned else { return isEnglish ? "Read a sample" : "Đọc thử" }
         if lastPage > 1 { return isEnglish ? "Continue · page \(lastPage)" : "Đọc tiếp · trang \(lastPage)" }
         return isEnglish ? "Read the book" : "Đọc sách"
+    }
+
+    /// Fireworks over the whole screen, as for Sứ Thanh Hoa, then the card says "Read the book".
+    private func celebrate() {
+        Celebration.haptic()
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { showsFireworks = true }
+        Task {
+            try? await Task.sleep(for: .milliseconds(4800))
+            withTransaction(transaction) { showsFireworks = false }
+        }
     }
 
     /// No system slide: the book itself travels from the card into the reader.

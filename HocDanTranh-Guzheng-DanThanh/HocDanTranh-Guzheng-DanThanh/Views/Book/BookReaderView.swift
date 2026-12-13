@@ -17,6 +17,7 @@ struct BookReaderView: View {
     /// Where the thumb is while dragging; the book only moves when it is let go.
     @State private var draggedPage: Double?
     @State private var justBought = false
+    @State private var showsFireworks = false
     @State private var isSpread = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -36,6 +37,13 @@ struct BookReaderView: View {
                 pages
             }
             if showsBars { bars.transition(.opacity) }
+            if showsFireworks {
+                UnlockCelebrationView(
+                    title: isEnglish ? "Unlocked!" : "Đã mở khóa!",
+                    subtitle: isEnglish ? "The whole book is yours, enjoy reading" : "Cả quyển sách đã mở, chúc bạn đọc vui")
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
         }
         // Typing a page number must not squeeze the book into the space above the keyboard.
         .ignoresSafeArea(.keyboard)
@@ -51,7 +59,7 @@ struct BookReaderView: View {
             // Not on the paywall: an old purchase was confirmed late, so there is nothing to celebrate.
             if model.isOnPaywall {
                 justBought = true
-                Celebration.haptic()
+                celebrate()
             }
             model.unlock()
         }
@@ -114,6 +122,16 @@ struct BookReaderView: View {
         }
         .padding(32)
         .frame(maxWidth: 420)
+    }
+
+    /// Fireworks over the page that was locked a moment ago, as for Sứ Thanh Hoa.
+    private func celebrate() {
+        Celebration.haptic()
+        withAnimation(.easeIn(duration: 0.2)) { showsFireworks = true }
+        Task {
+            try? await Task.sleep(for: .milliseconds(4800))
+            withAnimation(.easeOut(duration: 0.5)) { showsFireworks = false }
+        }
     }
 
     private func retryOpening() {
