@@ -2,7 +2,7 @@ import Foundation
 
 /// A book sold inside the app. The cover and the first `previewPageCount` pages ship with the
 /// app; every later page stays on the server until it is bought.
-struct Book: Identifiable, Hashable {
+nonisolated struct Book: Identifiable, Hashable {
     let id: String
     let productID: String
     let title: String
@@ -23,7 +23,7 @@ struct Book: Identifiable, Hashable {
     }
 }
 
-struct BookTOCEntry: Codable, Hashable, Identifiable {
+nonisolated struct BookTOCEntry: Codable, Hashable, Identifiable {
     enum Level: String, Codable { case lesson, item }
     let title: String
     let page: Int
@@ -32,7 +32,7 @@ struct BookTOCEntry: Codable, Hashable, Identifiable {
     var id: String { "\(page)-\(title)" }
 }
 
-enum BookTOC {
+nonisolated enum BookTOC {
     /// Pages are where each title really is; the printed contents is one page off for a few songs.
     static func bundled() -> [BookTOCEntry] {
         guard let url = Bundle.main.url(forResource: "toc", withExtension: "json"),

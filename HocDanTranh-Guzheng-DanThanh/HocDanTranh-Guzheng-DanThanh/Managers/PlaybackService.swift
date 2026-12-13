@@ -86,43 +86,58 @@ struct MockPlaybackService: PlaybackService {
 /// The server verifies Apple's signature on the purchase; video/beat IDs never reach the app.
 /// (Callable-function protocol over HTTPS: POST {"data": …} → {"result": …}.)
 struct RemotePlaybackService: PlaybackService {
-    private static let endpoint = URL(string:
-        "https://asia-southeast1-apphocdantranh.cloudfunctions.net/getPlaybackToken")!
+    private struct Result: Decodable {
+        let url: URL
+        let watermarkID: String
+    }
 
     func grant(songId: String, kind: PlaybackKind) async throws -> PlaybackGrant {
         guard let song = PremiumSong.catalog.first(where: { $0.id == songId }) else {
             throw PlaybackError.unavailable
         }
-        guard let jws = await Self.signedTransaction(forProductID: song.productID) else {
-            throw PlaybackError.notPurchased
-        }
-        let deviceId = await MainActor.run { UIDevice.current.identifierForVendor?.uuidString ?? "" }
-
-        var request = URLRequest(url: Self.endpoint, timeoutInterval: 20)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: ["data": [
+        let result: Result = try await PurchaseBackend.call("getPlaybackToken", productID: song.productID, [
             "songId": songId,
             "kind": kind == .video ? "video" : "beat",
-            "signedTransaction": jws,
-            "deviceId": deviceId,
-        ]])
+        ])
+        return PlaybackGrant(url: result.url, watermarkID: result.watermarkID)
+    }
+}
 
-        let (data, response) = try await URLSession.shared.data(for: request)
-        let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+/// Calls a Cloud Function with proof of purchase. The server checks Apple's signature and the
+/// device limit before answering.
+enum PurchaseBackend {
+    private static let root = URL(string: "https://asia-southeast1-apphocdantranh.cloudfunctions.net")!
 
-        if let result = body?["result"] as? [String: Any],
-           let urlString = result["url"] as? String, let url = URL(string: urlString),
-           let watermark = result["watermarkID"] as? String {
-            return PlaybackGrant(url: url, watermarkID: watermark)
+    static func call<Result: Decodable>(
+        _ function: String, productID: String, _ fields: [String: String]
+    ) async throws -> Result {
+        guard let jws = await signedTransaction(forProductID: productID) else {
+            throw PlaybackError.notPurchased
         }
-        let status = ((body?["error"] as? [String: Any])?["status"] as? String) ?? ""
-        switch status {
+        let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? ""
+
+        var request = URLRequest(url: root.appending(path: function), timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["data":
+            fields.merging(["signedTransaction": jws, "deviceId": deviceId]) { $1 }])
+
+        let (data, _) = try await URLSession.shared.data(for: request)
+        return try decode(data)
+    }
+
+    /// Callable-function replies: {"result": …} or {"error": {"status": …}}.
+    static func decode<Result: Decodable>(_ data: Data) throws -> Result {
+        let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        if let object = body?["result"] as? [String: Any],
+           let json = try? JSONSerialization.data(withJSONObject: object),
+           let result = try? JSONDecoder().decode(Result.self, from: json) {
+            return result
+        }
+        switch (body?["error"] as? [String: Any])?["status"] as? String {
         case "RESOURCE_EXHAUSTED": throw PlaybackError.tooManyDevices
         case "PERMISSION_DENIED", "UNAUTHENTICATED": throw PlaybackError.notPurchased
-        default:
-            _ = response
-            throw PlaybackError.unavailable
+        default: throw PlaybackError.unavailable
         }
     }
 
