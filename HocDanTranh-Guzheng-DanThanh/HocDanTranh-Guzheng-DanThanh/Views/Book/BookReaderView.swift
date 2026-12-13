@@ -135,7 +135,9 @@ struct BookReaderView: View {
                 Spacer()
                 barButton(isEnglish ? "Contents" : "Mục lục", "list.bullet") { showsContents = true }
             }
-            .padding(.horizontal, 12)
+            // Screens without a top inset (iPhone Duo unfolded) would put these on the very edge.
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
             Spacer()
             if !(model.isOwned && model.watermarkID == nil) { bottomBar }
         }
@@ -183,7 +185,7 @@ struct BookReaderView: View {
         .background(Color.paperWarm.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
         .shadow(color: Color.inkDark.opacity(0.12), radius: 8, y: 2)
         .padding(.horizontal, 12)
-        .padding(.bottom, 4)
+        .padding(.bottom, 8)
     }
 
     /// Two facing pages move together.
