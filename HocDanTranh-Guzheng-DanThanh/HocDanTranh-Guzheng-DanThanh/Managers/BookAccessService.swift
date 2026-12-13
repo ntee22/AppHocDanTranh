@@ -25,12 +25,16 @@ struct RemoteBookAccessService: BookAccessService {
 
 #if DEBUG
 /// Draws numbered stand-in pages, because the real ones are not in this (public) repository.
-/// To read the real scans on a simulator, launch with `-bookPages <folder of 001.jpg …>`.
+/// To read the real scans, launch with `-bookPages <folder of 001.jpg …>`; on a real device copy
+/// them into the app's `Documents/book-pages` instead.
 struct MockBookAccessService: BookAccessService {
     func access(for book: Book) async throws -> BookAccess {
         let folder: URL
         if let path = UserDefaults.standard.string(forKey: "bookPages") {
             folder = URL(filePath: path)
+        } else if case let copied = URL.documentsDirectory.appending(path: "book-pages"),
+                  FileManager.default.fileExists(atPath: copied.appending(path: "001.jpg").path) {
+            folder = copied
         } else {
             folder = URL.temporaryDirectory.appending(path: "mock-\(book.id)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

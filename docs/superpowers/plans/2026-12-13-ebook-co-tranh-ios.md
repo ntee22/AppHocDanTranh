@@ -283,3 +283,11 @@ struct SecureContainer<Content: View>: View { init(isProtected: Bool, @ViewBuild
 - [ ] **Step 3: Cần chủ dự án:** tạo `book_cotranh` trên App Store Connect với giá đã chốt; đồng ý đưa bản thử lên TestFlight.
 - [ ] **Step 4:** Máy thật qua TestFlight, server thật: mua, mở đủ 113 trang đúng thứ tự, bấm thử mọi mục trong mục lục, đọc ở chế độ máy bay, chụp và quay màn hình, nhấn giữ và kéo trang, mở trên máy thứ hai.
 - [ ] **Step 5:** Ghi kết quả vào `v1.5.0.md`. Gửi duyệt sản phẩm cùng bản app chỉ khi chủ dự án đồng ý.
+
+## Kết quả thử chặn chụp trên iPhone Duo thật (2026-12-13)
+
+Chụp màn hình trong (đang mở) bằng `devicectl device capture screenshot --display-unique-id …`:
+
+- Đối chứng, chưa mua, trang 1: ảnh có đủ nội dung.
+- Đã mua, trang 5 và 51: ảnh chỉ có nền và thanh điều khiển, không có nội dung trang.
+- Chưa thử: bấm nút chụp trên máy, quay màn hình, màn hình ngoài khi gập.
