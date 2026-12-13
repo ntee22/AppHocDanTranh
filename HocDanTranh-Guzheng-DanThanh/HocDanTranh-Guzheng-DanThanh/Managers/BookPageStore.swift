@@ -267,13 +267,20 @@ nonisolated private final class OnceGate: @unchecked Sendable {
 extension BookPageStore {
     @MainActor private static var stores: [String: BookPageStore] = [:]
 
+    /// Pages must only ever reach the disk encrypted, so the system's own cache stays out of it.
+    nonisolated static func makeSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        return URLSession(configuration: configuration)
+    }
+
     /// One store per book, so the reader and the refund check act on the same files.
     @MainActor static func shared(for book: Book) -> BookPageStore {
         if let store = stores[book.id] { return store }
         let store = BookPageStore(
             book: book,
             service: BookAccessServiceProvider.current,
-            session: .shared,
+            session: makeSession(),
             directory: URL.applicationSupportDirectory.appending(path: "Books/\(book.id)"),
             key: BookKeychain.key()
         )
