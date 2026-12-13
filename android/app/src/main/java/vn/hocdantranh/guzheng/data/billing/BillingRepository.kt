@@ -53,6 +53,11 @@ class BillingRepository private constructor(
 
     private val tokens = mutableMapOf<String, String>()
 
+    private val _purchasesChecked = MutableStateFlow(false)
+
+    /** True once Play has answered which purchases this account owns, so a missing one means not owned. */
+    val purchasesChecked: StateFlow<Boolean> = _purchasesChecked.asStateFlow()
+
     /** Debug builds only: pretend the premium song is owned, to try the unlocked screen. */
     @Volatile
     var simulatePurchased = false
@@ -160,6 +165,7 @@ class BillingRepository private constructor(
         )
         if (result.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
             handlePurchases(result.purchasesList, replace = true)
+            _purchasesChecked.value = true
             return true
         }
         return false

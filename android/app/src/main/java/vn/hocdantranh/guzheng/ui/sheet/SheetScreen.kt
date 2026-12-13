@@ -1,5 +1,7 @@
 package vn.hocdantranh.guzheng.ui.sheet
 
+import vn.hocdantranh.guzheng.data.book.Book
+import vn.hocdantranh.guzheng.ui.book.BookHeroCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,7 +53,7 @@ import vn.hocdantranh.guzheng.ui.theme.VintageColors
 
 /** Binds the ViewModel and reports a tapped sheet to the navigation host. */
 @Composable
-fun SheetRoute(onSheetClick: (SheetItem) -> Unit) {
+fun SheetRoute(onSheetClick: (SheetItem) -> Unit, onBookClick: () -> Unit = {}) {
     val context = LocalContext.current
     val viewModel: SheetViewModel = viewModel(factory = SheetViewModel.factory(context))
     val state by viewModel.uiState.collectAsState()
@@ -61,6 +63,7 @@ fun SheetRoute(onSheetClick: (SheetItem) -> Unit) {
         onQueryChange = viewModel::search,
         onSheetClick = onSheetClick,
         onRetry = viewModel::refresh,
+        bookCard = { BookHeroCard(book = Book.CO_TRANH, onOpen = onBookClick) },
     )
 }
 
@@ -70,6 +73,7 @@ fun SheetScreen(
     onQueryChange: (String) -> Unit,
     onSheetClick: (SheetItem) -> Unit,
     onRetry: () -> Unit,
+    bookCard: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         PaperBackground()
@@ -77,7 +81,7 @@ fun SheetScreen(
         Column(Modifier.readableContentWidth()) {
             Header()
             SearchBar(query = state.query, onQueryChange = onQueryChange)
-            Content(state = state, onSheetClick = onSheetClick, onRetry = onRetry)
+            Content(state = state, onSheetClick = onSheetClick, onRetry = onRetry, bookCard = bookCard)
         }
     }
 }
@@ -185,7 +189,10 @@ private fun Content(
     state: SheetUiState,
     onSheetClick: (SheetItem) -> Unit,
     onRetry: () -> Unit,
+    bookCard: (@Composable () -> Unit)?,
 ) {
+    // The book sits above the sheets, not among search results.
+    val book = bookCard?.takeIf { state.query.isBlank() }
     val listPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 110.dp)
 
     when {
@@ -196,6 +203,7 @@ private fun Content(
                 contentPadding = listPadding,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                book?.let { item(key = "book") { it() } }
                 items(6) { SheetSkeletonCard() }
             }
 
@@ -205,6 +213,7 @@ private fun Content(
             contentPadding = listPadding,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            book?.let { item(key = "book") { it() } }
             items(state.filtered, key = { it.id }) { sheet ->
                 SheetCard(sheet = sheet) { onSheetClick(sheet) }
             }

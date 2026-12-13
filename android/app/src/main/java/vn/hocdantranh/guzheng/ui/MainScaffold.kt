@@ -1,5 +1,7 @@
 package vn.hocdantranh.guzheng.ui
 
+import vn.hocdantranh.guzheng.data.book.Book
+import vn.hocdantranh.guzheng.ui.book.BookReaderScreen
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -139,8 +141,13 @@ fun MainScaffold() {
                 SheetRoute(
                     onSheetClick = { sheet ->
                         navController.navigate(sheetViewerRoute(sheet.id))
-                    }
+                    },
+                    onBookClick = { navController.navigate(BOOK_READER_ROUTE) },
                 )
+            }
+
+            composable(BOOK_READER_ROUTE) {
+                BookReaderScreen(book = Book.CO_TRANH, onClose = { navController.popBackStack() })
             }
 
             composable(

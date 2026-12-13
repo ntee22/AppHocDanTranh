@@ -1,5 +1,8 @@
 package vn.hocdantranh.guzheng
 
+import kotlinx.coroutines.flow.combine
+import vn.hocdantranh.guzheng.data.book.BookPageStore
+import vn.hocdantranh.guzheng.data.book.Book
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
@@ -32,6 +35,18 @@ private const val LAUNCH_DISMISS_MS = 2_800L
 
 class MainActivity : AppCompatActivity() {
 
+    /** A refunded book locks again: once Play has answered and it is not owned, its pages are deleted. */
+    private fun removeRefundedBook(billing: BillingRepository) {
+        val book = Book.CO_TRANH
+        lifecycleScope.launch {
+            combine(billing.purchasesChecked, billing.ownedProducts) { checked, owned -> checked && book.productId !in owned }
+                .first { it }
+            if (BuildConfig.DEBUG && billing.simulatePurchased) return@launch
+            val store = BookPageStore.shared(applicationContext, book)
+            if (store.hasDownloads()) store.removeAll()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -39,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         val billing = BillingRepository.get(this)
         if (BuildConfig.DEBUG) billing.simulatePurchased = intent.getBooleanExtra("simulatePurchased", false)
         billing.start()
+        removeRefundedBook(billing)
 
         // Apply the stored language unconditionally.
         //

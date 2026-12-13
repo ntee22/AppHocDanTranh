@@ -191,4 +191,36 @@
     <string name="premium_beat_position">Beat position</string>
     <string name="premium_back_10">Back 10 seconds</string>
     <string name="premium_forward_10">Forward 10 seconds</string>
+
+    <!-- Book -->
+    <string name="book_pages_by">%1$d pages · Đan Thanh</string>
+    <string name="book_read_sample">Read a sample</string>
+    <string name="book_continue">Continue · page %1$d</string>
+    <string name="book_read">Read the book</string>
+    <string name="book_buy">Buy · %1$s</string>
+    <string name="book_buy_loading">Buy the book</string>
+    <string name="book_keep_reading">Keep reading</string>
+    <string name="book_paywall_body">%1$d pages of lessons, exercises and songs. Works offline once downloaded.</string>
+    <string name="book_restore">Restore purchases</string>
+    <string name="book_devices">Buy once, read on up to 3 devices</string>
+    <string name="book_android_only">Bought on Google Play, opens on Android only</string>
+    <string name="book_page">Page %1$d</string>
+    <string name="book_page_of">Page %1$d of %2$d</string>
+    <string name="book_contents">Contents</string>
+    <string name="book_close">Close</string>
+    <string name="book_go_to_page">Go to page</string>
+    <string name="book_go">Go</string>
+    <string name="book_cancel">Cancel</string>
+    <string name="book_retry">Try again</string>
+    <string name="book_locked">Locked</string>
+    <string name="book_err_offline_page">No connection. This page has not been downloaded yet.</string>
+    <string name="book_err_not_purchased">Google Play has not confirmed this purchase. Tap Restore purchases.</string>
+    <string name="book_err_devices">This book is already used on 3 devices. Contact support if you changed devices.</string>
+    <string name="book_err_page">This page could not be opened. Please try again.</string>
+    <string name="book_err_first_offline">Connect to the internet once to download the book.</string>
+    <string name="book_bought_offline">Purchase complete. The book will load when you are back online.</string>
+    <string name="book_restore_done">Book restored.</string>
+    <string name="book_restore_none">No book purchase was found on this Google account.</string>
+    <string name="book_restore_failed">Google Play could not be reached. Please try again later.</string>
+    <string name="book_buy_unavailable">Google Play could not be opened. Please try again later.</string>
 </resources>

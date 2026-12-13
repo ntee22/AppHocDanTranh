@@ -202,4 +202,36 @@
     <string name="premium_beat_position">Vị trí nhạc beat</string>
     <string name="premium_back_10">Lùi 10 giây</string>
     <string name="premium_forward_10">Tới 10 giây</string>
+
+    <!-- Book -->
+    <string name="book_pages_by">%1$d trang · Đan Thanh</string>
+    <string name="book_read_sample">Đọc thử</string>
+    <string name="book_continue">Đọc tiếp · trang %1$d</string>
+    <string name="book_read">Đọc sách</string>
+    <string name="book_buy">Mua · %1$s</string>
+    <string name="book_buy_loading">Mua sách</string>
+    <string name="book_keep_reading">Đọc tiếp cả quyển</string>
+    <string name="book_paywall_body">%1$d trang bài học, bài tập và bản nhạc. Tải về rồi đọc được cả khi không có mạng.</string>
+    <string name="book_restore">Khôi phục giao dịch</string>
+    <string name="book_devices">Mua một lần, đọc trên tối đa 3 thiết bị</string>
+    <string name="book_android_only">Mua trên Google Play chỉ mở được trên Android</string>
+    <string name="book_page">Trang %1$d</string>
+    <string name="book_page_of">Trang %1$d / %2$d</string>
+    <string name="book_contents">Mục lục</string>
+    <string name="book_close">Đóng</string>
+    <string name="book_go_to_page">Đến trang</string>
+    <string name="book_go">Đến</string>
+    <string name="book_cancel">Hủy</string>
+    <string name="book_retry">Thử lại</string>
+    <string name="book_locked">Cần mua sách</string>
+    <string name="book_err_offline_page">Đang mất mạng và trang này chưa được tải về máy.</string>
+    <string name="book_err_not_purchased">Google Play chưa xác nhận giao dịch mua sách. Bạn bấm Khôi phục giao dịch nhé.</string>
+    <string name="book_err_devices">Sách này đã dùng trên 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy.</string>
+    <string name="book_err_page">Chưa mở được trang này. Bạn thử lại nhé.</string>
+    <string name="book_err_first_offline">Bạn cần có mạng trong lần mở đầu tiên để tải sách về máy.</string>
+    <string name="book_bought_offline">Đã mua thành công. Sách sẽ tải lại khi có kết nối.</string>
+    <string name="book_restore_done">Đã khôi phục sách.</string>
+    <string name="book_restore_none">Không tìm thấy giao dịch mua sách trên tài khoản Google này.</string>
+    <string name="book_restore_failed">Chưa kết nối được Google Play. Bạn thử lại sau nhé.</string>
+    <string name="book_buy_unavailable">Chưa mở được Google Play. Bạn thử lại sau nhé.</string>
 </resources>

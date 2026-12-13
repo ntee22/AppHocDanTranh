@@ -64,6 +64,9 @@ fun sheetViewerRoute(sheetId: String): String = "sheet/$sheetId"
 
 fun sheetPageRoute(sheetId: String, pageIndex: Int): String = "sheet/$sheetId/page/$pageIndex"
 
+/** The book reader, opened from the card at the top of the Sheet tab; full-screen like the sheet viewer. */
+const val BOOK_READER_ROUTE = "book"
+
 /**
  * Whether [route] hides the bottom navigation bar.
  *
@@ -72,4 +75,4 @@ fun sheetPageRoute(sheetId: String, pageIndex: Int): String = "sheet/$sheetId/pa
  * library list itself. Add future full-screen destinations here.
  */
 fun isFullScreenRoute(route: String?): Boolean =
-    route == SHEET_VIEWER_ROUTE || route == SHEET_PAGE_ROUTE
+    route == SHEET_VIEWER_ROUTE || route == SHEET_PAGE_ROUTE || route == BOOK_READER_ROUTE
