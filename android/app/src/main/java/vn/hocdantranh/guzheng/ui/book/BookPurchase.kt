@@ -67,7 +67,7 @@ fun bookMessage(error: Throwable?, opening: Boolean, justBought: Boolean = false
 
 /** "Mua · 149.000 ₫", opening Google Play's purchase sheet. */
 @Composable
-fun BookBuyButton(book: Book, onMessage: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun BookBuyButton(book: Book, onMessage: (Int) -> Unit, modifier: Modifier = Modifier, onStarted: () -> Unit = {}) {
     val context = LocalContext.current
     val billing = BillingRepository.get(context)
     val products by billing.products.collectAsState()
@@ -77,6 +77,8 @@ fun BookBuyButton(book: Book, onMessage: (Int) -> Unit, modifier: Modifier = Mod
             val activity = context.findActivity()
             if (activity == null || !billing.launchPurchase(activity, book.productId)) {
                 onMessage(R.string.book_buy_unavailable)
+            } else {
+                onStarted()
             }
         },
         colors = ButtonDefaults.buttonColors(containerColor = VintageColors.plum, contentColor = VintageColors.paperWarm),

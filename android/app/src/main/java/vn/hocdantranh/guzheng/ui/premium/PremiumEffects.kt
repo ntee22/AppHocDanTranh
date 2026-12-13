@@ -34,7 +34,7 @@ private data class Burst(val x: Float, val y: Float, val start: Float, val color
 
 /** Fireworks and a banner, played once when a song has just been unlocked. */
 @Composable
-fun UnlockCelebration(onFinished: () -> Unit, modifier: Modifier = Modifier) {
+fun UnlockCelebration(onFinished: () -> Unit, modifier: Modifier = Modifier, body: String? = null) {
     val progress = remember { Animatable(0f) }
     val bursts = remember {
         val colors = listOf(VintageColors.vintageGold, Color(0xFFE0574A), Color(0xFF3FA796), Color(0xFFF2A65A))
@@ -85,7 +85,7 @@ fun UnlockCelebration(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif,
             )
-            Text(stringResource(R.string.premium_unlocked_body), color = VintageColors.inkSoft, fontSize = 14.sp)
+            Text(body ?: stringResource(R.string.premium_unlocked_body), color = VintageColors.inkSoft, fontSize = 14.sp)
         }
     }
 }

@@ -1,5 +1,13 @@
 package vn.hocdantranh.guzheng.ui.book
 
+import androidx.compose.ui.draw.alpha
+import vn.hocdantranh.guzheng.ui.premium.UnlockCelebration
+import vn.hocdantranh.guzheng.data.book.PageMargins
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Paint
@@ -102,6 +110,9 @@ import vn.hocdantranh.guzheng.ui.theme.VintageColors
 /** Height over width of a scanned page. */
 private const val PAGE_ASPECT = 1202f / 850f
 
+/** Whether pages are drawn without their white margins, on a narrow screen. */
+private val LocalTrimsMargins = compositionLocalOf { false }
+
 fun bookPrefs(context: Context) = context.getSharedPreferences("book_reader", Context.MODE_PRIVATE)
 
 /**
@@ -128,6 +139,11 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
     model.onConnectionBack = { scope.launch { model.resumeDownload() } }
     val cache = remember { LruCache<String, ImageBitmap>(10) }
     var justBought by remember { mutableStateOf(false) }
+    var celebrate by remember { mutableStateOf(false) }
+    // Opened from the card: the book flies in first, and the reader stays hidden until it lands.
+    val openingFrom = remember { BookOpening.take() }
+    var isOpening by remember { mutableStateOf(openingFrom != null) }
+    var hidesReader by remember { mutableStateOf(openingFrom != null) }
     var openAttempt by remember { mutableIntStateOf(0) }
     var showsBars by remember { mutableStateOf(true) }
     var showsToc by remember { mutableStateOf(false) }
@@ -138,6 +154,8 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
         if (!isOwned) return@LaunchedEffect
         if (!model.isOwned) {
             justBought = true
+            // Bought from the paywall: celebrate. An old purchase confirmed late is not news.
+            if (model.isOnPaywall) celebrate = true
             model.unlock()
         }
         model.openPurchasedBook()
@@ -147,6 +165,7 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
+            .alpha(if (hidesReader) 0f else 1f)
             .background(VintageColors.paperDeep),
     ) {
         BoxWithConstraints(
@@ -176,8 +195,10 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
                 }
             }
             val pagesAcross = if (isSpread) 2 else 1
-            val width = min(maxWidth, maxHeight / PAGE_ASPECT * pagesAcross)
-            PageFlipper(
+            val trims = PageMargins.trims(maxWidth.value, maxHeight.value, isSpread, PAGE_ASPECT)
+            val aspect = if (trims) PageMargins.trimmedAspect(PAGE_ASPECT) else PAGE_ASPECT
+            val width = min(maxWidth, maxHeight / aspect * pagesAcross)
+            CompositionLocalProvider(LocalTrimsMargins provides trims) { PageFlipper(
                 sequence = sequence,
                 page = model.page,
                 onPageChange = model::jump,
@@ -192,8 +213,8 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
                 },
                 modifier = Modifier
                     .width(width)
-                    .height(width * PAGE_ASPECT / pagesAcross),
-            )
+                    .height(width * aspect / pagesAcross),
+            ) }
         }
 
         val error = model.accessError
@@ -274,6 +295,16 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
         }
     }
 
+    if (celebrate) UnlockCelebration(onFinished = { celebrate = false }, body = stringResource(R.string.book_unlocked_body))
+
+    if (isOpening && openingFrom != null) {
+        BookOpeningOverlay(
+            start = openingFrom,
+            onReveal = { hidesReader = false },
+            onFinished = { isOpening = false },
+        )
+    }
+
     if (showsPageDialog) {
         PageDialog(
             pageCount = model.pageCount,
@@ -344,8 +375,25 @@ private fun PageImage(page: Int, model: BookReaderModel, cache: LruCache<String,
         val bitmap = result?.getOrNull()
         when {
             bitmap != null -> {
+                val trims = LocalTrimsMargins.current
+                val painter = remember(bitmap, trims) {
+                    if (!trims) {
+                        BitmapPainter(bitmap)
+                    } else {
+                        val left = (bitmap.width * PageMargins.LEFT).toInt()
+                        val top = (bitmap.height * PageMargins.TOP).toInt()
+                        BitmapPainter(
+                            bitmap,
+                            srcOffset = IntOffset(left, top),
+                            srcSize = IntSize(
+                                bitmap.width - left - (bitmap.width * PageMargins.RIGHT).toInt(),
+                                bitmap.height - top - (bitmap.height * PageMargins.BOTTOM).toInt(),
+                            ),
+                        )
+                    }
+                }
                 Image(
-                    bitmap = bitmap,
+                    painter = painter,
                     contentDescription = stringResource(R.string.book_page, page),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),

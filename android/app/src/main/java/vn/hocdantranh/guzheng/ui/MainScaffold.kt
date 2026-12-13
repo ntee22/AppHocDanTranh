@@ -1,5 +1,8 @@
 package vn.hocdantranh.guzheng.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
 import vn.hocdantranh.guzheng.data.book.Book
 import vn.hocdantranh.guzheng.ui.book.BookReaderScreen
 import androidx.compose.foundation.layout.padding
@@ -137,7 +140,11 @@ fun MainScaffold() {
                 }
             }
 
-            composable(Destination.SHEET.route) {
+            composable(
+                Destination.SHEET.route,
+                // The book flies out of its card while the list fades behind it.
+                exitTransition = { if (targetState.destination.route == BOOK_READER_ROUTE) fadeOut(tween(500)) else null },
+            ) {
                 SheetRoute(
                     onSheetClick = { sheet ->
                         navController.navigate(sheetViewerRoute(sheet.id))
@@ -146,7 +153,7 @@ fun MainScaffold() {
                 )
             }
 
-            composable(BOOK_READER_ROUTE) {
+            composable(BOOK_READER_ROUTE, enterTransition = { EnterTransition.None }) {
                 BookReaderScreen(book = Book.CO_TRANH, onClose = { navController.popBackStack() })
             }
 

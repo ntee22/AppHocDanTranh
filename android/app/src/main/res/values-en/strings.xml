@@ -193,6 +193,7 @@
     <string name="premium_forward_10">Forward 10 seconds</string>
 
     <!-- Book -->
+    <string name="book_unlocked_body">The whole book is yours, enjoy reading</string>
     <string name="book_pages_by">%1$d pages · Đan Thanh</string>
     <string name="book_read_sample">Read a sample</string>
     <string name="book_continue">Continue · page %1$d</string>

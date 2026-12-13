@@ -204,6 +204,7 @@
     <string name="premium_forward_10">Tới 10 giây</string>
 
     <!-- Book -->
+    <string name="book_unlocked_body">Cả quyển sách đã mở, chúc bạn đọc vui</string>
     <string name="book_pages_by">%1$d trang · Đan Thanh</string>
     <string name="book_read_sample">Đọc thử</string>
     <string name="book_continue">Đọc tiếp · trang %1$d</string>

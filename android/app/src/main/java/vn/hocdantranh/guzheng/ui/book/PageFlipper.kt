@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -66,7 +67,27 @@ fun PageFlipper(
     side: @Composable (side: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (sequence.layout.isSpread) {
+        SpreadFlipper(sequence, page, onPageChange, onTap, side, modifier)
+    } else {
+        CurlFlipper(sequence, page, onPageChange, onTap, side, modifier)
+    }
+}
+
+/** Two facing pages; the leaf turns in 3D around the spine. */
+@Composable
+private fun SpreadFlipper(
+    sequence: BookSequence,
+    page: Int,
+    onPageChange: (Int) -> Unit,
+    onTap: () -> Unit,
+    side: @Composable (side: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val progress = remember { Animatable(0f) }
+    // True for the instant between landing on the new page and resetting the turn, so that frame
+    // draws the new page at rest instead of the turn starting over from it.
+    var landed by remember { mutableStateOf(false) }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val scope = rememberCoroutineScope()
@@ -91,8 +112,12 @@ fun PageFlipper(
             return
         }
         progress.animateTo(direction.toFloat(), tween((TURN_MS * (1 - abs(progress.value))).toInt().coerceAtLeast(60)))
-        currentOnPageChange(target)
+        Snapshot.withMutableSnapshot {
+            currentOnPageChange(target)
+            landed = true
+        }
         progress.snapTo(0f)
+        landed = false
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -199,7 +224,7 @@ fun PageFlipper(
             }
         }
 
-        val p = progress.value
+        val p = if (landed) 0f else progress.value
         val current = sequence.sides(page)
         val forward = p > 0
         val amount = abs(p)

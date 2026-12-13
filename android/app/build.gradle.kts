@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.coil.compose)
     implementation(libs.telephoto.zoomable.image.coil)
+    implementation(libs.pagecurl)
     implementation(libs.play.billing.ktx)
     implementation(libs.play.review.ktx)
     implementation(libs.tarsos.dsp.core)

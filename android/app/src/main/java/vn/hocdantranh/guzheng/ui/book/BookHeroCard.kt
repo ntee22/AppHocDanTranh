@@ -1,5 +1,11 @@
 package vn.hocdantranh.guzheng.ui.book
 
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.window.Popup
+import vn.hocdantranh.guzheng.ui.premium.UnlockCelebration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -62,6 +68,13 @@ fun BookHeroCard(book: Book, onOpen: () -> Unit, modifier: Modifier = Modifier) 
         lastPage = bookPrefs(context).getInt(BookReaderModel.lastPageKey(book), 0)
     }
     var message by remember { mutableStateOf<Int?>(null) }
+    // Only a purchase started from this card gets fireworks, not a book already owned.
+    var buying by remember { mutableStateOf(false) }
+    var celebrate by remember { mutableStateOf(false) }
+    LaunchedEffect(isOwned) {
+        if (isOwned && buying) celebrate = true
+        buying = false
+    }
     val readTitle = when {
         !isOwned -> stringResource(R.string.book_read_sample)
         lastPage > 1 -> stringResource(R.string.book_continue, lastPage)
@@ -93,7 +106,11 @@ fun BookHeroCard(book: Book, onOpen: () -> Unit, modifier: Modifier = Modifier) 
                     .blur(10.dp)
                     .background(Color(0xFF2A1C0A).copy(alpha = 0.38f), RoundedCornerShape(50)),
             )
-            TiltedBook(Modifier.size(width = 104.dp, height = 148.dp))
+            TiltedBook(
+                Modifier
+                    .size(width = 104.dp, height = 148.dp)
+                    .onGloballyPositioned { BookOpening.startBounds = it.boundsInWindow() },
+            )
         }
 
         Column(
@@ -104,7 +121,7 @@ fun BookHeroCard(book: Book, onOpen: () -> Unit, modifier: Modifier = Modifier) 
         ) {
             Text(book.title, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium, fontSize = 20.sp, color = VintageColors.inkDark)
             Text(stringResource(R.string.book_pages_by, book.pageCount), fontSize = 13.sp, color = VintageColors.inkSoft)
-            if (!isOwned && FeatureFlags.IAP_ENABLED) BookBuyButton(book, onMessage = { message = it })
+            if (!isOwned && FeatureFlags.IAP_ENABLED) BookBuyButton(book, onMessage = { message = it }, onStarted = { buying = true })
             if (isOwned) {
                 androidx.compose.material3.Button(
                     onClick = onOpen,
@@ -118,6 +135,13 @@ fun BookHeroCard(book: Book, onOpen: () -> Unit, modifier: Modifier = Modifier) 
                     modifier = Modifier.heightIn(min = 44.dp),
                 ) { Text(readTitle, color = Color(0xFF45533B), fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
             }
+        }
+    }
+
+    if (celebrate) {
+        // Over the whole screen, not just the card.
+        Popup(properties = PopupProperties(focusable = false)) {
+            UnlockCelebration(onFinished = { celebrate = false }, body = stringResource(R.string.book_unlocked_body))
         }
     }
 

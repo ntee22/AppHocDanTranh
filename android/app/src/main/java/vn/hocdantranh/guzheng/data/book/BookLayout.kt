@@ -30,7 +30,8 @@ sealed interface BookPageContent {
  */
 data class BookSequence(val layout: BookLayout, val lastReadablePage: Int) {
     private val isTrial get() = lastReadablePage < layout.pageCount
-    private val lastSide: Int
+    /** The last side a turn can reach: the paywall in the trial, else the last page (or the blank side after it). */
+    val lastSide: Int
         get() {
             val last = if (isTrial) lastReadablePage + 1 else layout.pageCount
             return if (layout.isSpread && last % 2 == 0) last + 1 else last
@@ -59,4 +60,23 @@ data class BookSequence(val layout: BookLayout, val lastReadablePage: Int) {
 
     /** The page to open one turn back from [page], or `null` at the start. */
     fun previous(page: Int): Int? = sideBefore(sides(page).first())?.coerceAtLeast(1)
+}
+
+/**
+ * The white margins cut off a scan on a narrow screen, as fractions of its width and height.
+ * Measured over all 113 pages and kept below the smallest margin found, so no text is lost.
+ * Mirrors iOS `PageMargins`.
+ */
+object PageMargins {
+    const val LEFT = 0.085f
+    const val RIGHT = 0.055f
+    const val TOP = 0.065f
+    const val BOTTOM = 0.035f
+
+    /** One page that would be limited by the screen's width: trimming makes the text larger. */
+    fun trims(width: Float, height: Float, isSpread: Boolean, scanAspect: Float): Boolean =
+        !isSpread && height / width > scanAspect * 1.05f
+
+    /** Height over width of a trimmed page. */
+    fun trimmedAspect(scanAspect: Float): Float = scanAspect * (1 - TOP - BOTTOM) / (1 - LEFT - RIGHT)
 }
