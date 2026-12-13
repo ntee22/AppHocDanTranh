@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +26,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -48,10 +52,17 @@ fun UnlockCelebration(onFinished: () -> Unit, modifier: Modifier = Modifier, bod
             )
         }
     }
-    LaunchedEffect(Unit) {
+    // Play's purchase sheet is often still on screen when the purchase arrives: wait until the
+    // app is in front again, or the whole show plays behind the sheet.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val inFront by lifecycle.currentStateFlow.collectAsState()
+    val started = inFront.isAtLeast(Lifecycle.State.RESUMED) || progress.value > 0f
+    LaunchedEffect(started) {
+        if (!started) return@LaunchedEffect
         progress.animateTo(1f, tween(durationMillis = 3_500, easing = LinearEasing))
         onFinished()
     }
+    if (!started) return
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
