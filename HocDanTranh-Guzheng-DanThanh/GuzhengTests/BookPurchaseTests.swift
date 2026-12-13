@@ -27,6 +27,15 @@ final class BookPurchaseTests {
         await payments.refreshEntitlements()
     }
 
+    /// The local store needs a moment before a purchase shows up as owned.
+    private func buy(_ productID: String) async throws {
+        try await session.buyProduct(identifier: productID)
+        for _ in 0..<50 where !payments.hasPurchased(productID) {
+            await payments.refreshEntitlements()
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     private func eventually(_ condition: () -> Bool) async -> Bool {
         for _ in 0..<50 {
             if condition() { return true }
@@ -44,22 +53,19 @@ final class BookPurchaseTests {
     @Test func buyingTheBookUnlocksIt() async throws {
         await payments.refreshEntitlements()
         #expect(!payments.hasPurchased(Book.coTranh))
-        try await session.buyProduct(identifier: "book_cotranh")
-        await payments.refreshEntitlements()
+        try await buy("book_cotranh")
         #expect(payments.hasPurchased(Book.coTranh))
     }
 
     @Test func otherProductsDoNotUnlockTheBook() async throws {
-        try await session.buyProduct(identifier: "lifetime_all_2990k")
-        await payments.refreshEntitlements()
+        try await buy("lifetime_all_2990k")
         #expect(payments.hasPurchasedLifetime)
         #expect(!payments.hasPurchased(Book.coTranh))
     }
 
     @Test func refundLocksTheBookAndDeletesItsPages() async throws {
         let folder = URL.applicationSupportDirectory.appending(path: "Books/co_tranh")
-        try await session.buyProduct(identifier: "book_cotranh")
-        await payments.refreshEntitlements()
+        try await buy("book_cotranh")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data([1]).write(to: folder.appending(path: "page"))
 

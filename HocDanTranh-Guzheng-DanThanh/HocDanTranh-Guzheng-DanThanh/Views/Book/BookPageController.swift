@@ -12,6 +12,7 @@ final class BookPageController: UIViewController {
     let content: BookPageContent
     private let watermarkID: String?
     private let spineEdge: UIRectEdge?
+    private let pageLabel: (Int) -> String
     private let loadPage: (Int) async throws -> UIImage
     private let paywall: () -> AnyView
 
@@ -22,11 +23,12 @@ final class BookPageController: UIViewController {
     private var loading: Task<Void, Never>?
 
     init(side: Int, content: BookPageContent, watermarkID: String?, spineEdge: UIRectEdge?,
-         loadPage: @escaping (Int) async throws -> UIImage, paywall: @escaping () -> AnyView) {
+         pageLabel: @escaping (Int) -> String, loadPage: @escaping (Int) async throws -> UIImage, paywall: @escaping () -> AnyView) {
         self.side = side
         self.content = content
         self.watermarkID = watermarkID
         self.spineEdge = spineEdge
+        self.pageLabel = pageLabel
         self.loadPage = loadPage
         self.paywall = paywall
         super.init(nibName: nil, bundle: nil)
@@ -45,7 +47,7 @@ final class BookPageController: UIViewController {
             fill(with: imageView)
             imageView.contentMode = .scaleAspectFit
             imageView.isAccessibilityElement = true
-            imageView.accessibilityLabel = BookText.page(page)
+            imageView.accessibilityLabel = pageLabel(page)
             imageView.accessibilityTraits = .image
             if let watermarkID { fill(with: WatermarkView(text: watermarkID)) }
             spinner.hidesWhenStopped = true

@@ -8,6 +8,8 @@ struct PageCurlView: UIViewControllerRepresentable {
     let lastReadablePage: Int
     /// Drawn over every page when set; the trial has none.
     let watermarkID: String?
+    /// What VoiceOver says for a page.
+    let pageLabel: (Int) -> String
     let loadPage: (Int) async throws -> UIImage
     let onTap: () -> Void
     let paywall: () -> AnyView
@@ -19,6 +21,7 @@ struct PageCurlView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: PageCurlController, context: Context) {
         controller.onPageChange = { page = $0 }
         controller.onTap = onTap
+        controller.pageLabel = pageLabel
         controller.show(page: page, layout: layout, lastReadablePage: lastReadablePage,
                         watermarkID: watermarkID, animated: true)
     }
@@ -31,6 +34,7 @@ final class PageCurlController: UIViewController {
 
     var onPageChange: (Int) -> Void = { _ in }
     var onTap: () -> Void = {}
+    var pageLabel: (Int) -> String = { BookText.page($0) }
 
     private let loadPage: (Int) async throws -> UIImage
     private let paywall: () -> AnyView
@@ -79,8 +83,17 @@ final class PageCurlController: UIViewController {
             recognizer.delegate = self
             scrollView.addGestureRecognizer(recognizer)
         }
+        for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
+            let swipe = UISwipeGestureRecognizer(target: self, action: #selector(didSwipe))
+            swipe.direction = direction
+            view.addGestureRecognizer(swipe)
+            plainSwipes.append(swipe)
+        }
         updateGestures()
     }
+
+    /// With Reduce Motion on, a swipe changes the page without the curl.
+    private var plainSwipes: [UISwipeGestureRecognizer] = []
 
     private var laidOutSize = CGSize.zero
     override func viewDidLayoutSubviews() {
@@ -156,7 +169,7 @@ final class PageCurlController: UIViewController {
         BookPageController(
             side: side, content: sequence.content(at: side), watermarkID: watermarkID,
             spineEdge: sequence.layout.isSpread ? (side % 2 == 0 ? .right : .left) : nil,
-            loadPage: loadPage, paywall: paywall
+            pageLabel: pageLabel, loadPage: loadPage, paywall: paywall
         )
     }
 
@@ -208,7 +221,13 @@ final class PageCurlController: UIViewController {
         let isZoomed = scrollView.zoomScale > 1.01
         scrollView.panGestureRecognizer.isEnabled = isZoomed
         scrollView.pinchGestureRecognizer?.isEnabled = !isTurning
-        pages?.gestureRecognizers.filter { $0 is UIPanGestureRecognizer }.forEach { $0.isEnabled = !isZoomed }
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+        pages?.gestureRecognizers.filter { $0 is UIPanGestureRecognizer }.forEach { $0.isEnabled = !isZoomed && !reduceMotion }
+        plainSwipes.forEach { $0.isEnabled = !isZoomed && reduceMotion }
+    }
+
+    @objc private func didSwipe(_ swipe: UISwipeGestureRecognizer) {
+        turn(by: swipe.direction == .left ? 1 : -1)
     }
 
     @objc private func didTap(_ tap: UITapGestureRecognizer) {
