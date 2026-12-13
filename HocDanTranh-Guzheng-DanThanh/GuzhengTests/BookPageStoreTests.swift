@@ -154,6 +154,20 @@ final class BookPageStoreTests {
         for page in 1...20 { #expect(try await !reopened.imageData(page: page).isEmpty) }
     }
 
+    /// Coming back to the app after the signal dropped finishes the offline copy.
+    @Test func interruptedDownloadIsFinishedLater() async throws {
+        let store = makeStore()
+        _ = try await store.manifest()
+        let model = await BookReaderModel(book: .coTranh, store: store, isOwned: true, defaults: UserDefaults(suiteName: directory.lastPathComponent)!)
+        StubServer.goOffline()
+        await model.openPurchasedBook()
+        #expect(await model.accessError == nil)
+        StubServer.reset()
+        await model.resumeDownload()
+        StubServer.goOffline()
+        for page in 1...20 { #expect(try await !store.imageData(page: page).isEmpty) }
+    }
+
     @Test func newVersionReplacesTheOldPages() async throws {
         let store = makeStore()
         _ = try await store.manifest()

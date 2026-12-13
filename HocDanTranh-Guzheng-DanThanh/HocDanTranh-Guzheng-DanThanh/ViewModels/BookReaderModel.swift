@@ -19,6 +19,8 @@ final class BookReaderModel {
 
     @ObservationIgnored private let store: BookPageStore
     @ObservationIgnored private let defaults: UserDefaults
+    /// A page could not be fetched; the next one that can means the connection is back.
+    @ObservationIgnored private var hasFailedPage = false
     private var lastPageKey: String { Self.lastPageKey(for: book) }
     static func lastPageKey(for book: Book) -> String { "book.\(book.id).lastPage" }
 
@@ -40,11 +42,14 @@ final class BookReaderModel {
         page = min(max(target, 1), isOwned ? pageCount : lastReadablePage + 1)
     }
 
-    /// After buying on the paywall, the reader goes on with the page it was hiding.
+    /// After buying on the paywall, the reader goes on with the page it was hiding. When the App Store
+    /// only confirms an old purchase late, it goes back to where the owner had stopped.
     func unlock() {
         guard !isOwned else { return }
+        let saved = defaults.integer(forKey: lastPageKey)
+        let target = isOnPaywall || saved < 1 ? page : saved
         isOwned = true
-        jump(to: page)
+        jump(to: target)
     }
 
     static func pageNumber(from text: String) -> Int? {
@@ -75,10 +80,23 @@ final class BookReaderModel {
         await store.prefetch(around: page)
     }
 
+    /// The download stops at the first page that fails; this picks up what is still missing.
+    func resumeDownload() async {
+        guard isOwned, watermarkID != nil else { return }
+        await store.downloadAll()
+    }
+
     func image(for page: Int) async throws -> UIImage {
         let data: Data
         if isOwned {
-            data = try await store.imageData(page: page)
+            do { data = try await store.imageData(page: page) } catch {
+                hasFailedPage = true
+                throw error
+            }
+            if hasFailedPage {
+                hasFailedPage = false
+                Task { await resumeDownload() }
+            }
         } else {
             guard let url = book.previewURL(page: page) else { throw BookPageError.unavailable }
             data = try Data(contentsOf: url)

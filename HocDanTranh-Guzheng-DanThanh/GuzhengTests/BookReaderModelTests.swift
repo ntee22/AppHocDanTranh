@@ -61,6 +61,25 @@ final class BookReaderModelTests {
         #expect(defaults.integer(forKey: key) == 10)
     }
 
+    /// The App Store can confirm an old purchase a moment after the trial was opened.
+    @Test func lateOwnershipReturnsToTheSavedPage() {
+        defaults.set(57, forKey: key)
+        let model = makeModel(owned: false)
+        model.jump(to: 4)
+        model.unlock()
+        #expect(model.page == 57)
+        #expect(defaults.integer(forKey: key) == 57)
+    }
+
+    @Test func refusalIsNamedEvenRightAfterUnlocking() {
+        let limit = BookText.openingMessage(for: PlaybackError.tooManyDevices, justBought: true)
+        #expect(limit == BookText.message(for: PlaybackError.tooManyDevices))
+        let refused = BookText.openingMessage(for: PlaybackError.notPurchased, justBought: true)
+        #expect(refused == BookText.message(for: PlaybackError.notPurchased))
+        let offline = BookText.openingMessage(for: BookPageError.offline, justBought: true)
+        #expect(offline != BookText.openingMessage(for: BookPageError.offline, justBought: false))
+    }
+
     @Test func titleNamesTheCurrentSong() {
         let model = makeModel(owned: true)
         model.page = 71

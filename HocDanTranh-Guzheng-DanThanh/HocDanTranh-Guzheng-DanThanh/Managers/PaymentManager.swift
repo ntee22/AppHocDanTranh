@@ -91,8 +91,9 @@ class PaymentManager: ObservableObject {
         // Selling is off: never touch StoreKit, so this build has no IAP surface at all.
         guard FeatureFlags.iapEnabled else { return }
         Task {
-            await loadProducts()
+            // Ownership first: it is known on the device, while prices wait for the network.
             await refreshEntitlements()
+            await loadProducts()
             await observeTransactions()
         }
     }

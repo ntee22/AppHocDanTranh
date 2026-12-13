@@ -64,6 +64,23 @@ struct PageCurlControllerTests {
         _ = window
     }
 
+    /// Two quick swipes overlap: the first one ending must not let a jump cut into the second.
+    @Test func jumpWaitsForEveryOverlappingTurn() async throws {
+        let (reader, window) = makeReader(phone, page: 1)
+        let pages = try #require(reader.children.first as? UIPageViewController)
+        reader.pageViewController(pages, willTransitionTo: [])
+        reader.pageViewController(pages, willTransitionTo: [])
+        reader.show(page: 30, layout: BookLayout(pageCount: 113, size: phone), lastReadablePage: 113, watermarkID: nil, animated: false)
+        reader.pageViewController(pages, didFinishAnimating: true, previousViewControllers: [], transitionCompleted: false)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(reader.visibleSides == [1])
+        reader.pageViewController(pages, didFinishAnimating: true, previousViewControllers: [], transitionCompleted: false)
+        #expect(reader.visibleSides == [1])  // never from inside the callback
+        for _ in 0..<60 where reader.visibleSides != [30] { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(reader.visibleSides == [30])
+        _ = window
+    }
+
     @Test func unfoldingKeepsTheCurrentPage() {
         let (reader, window) = makeReader(phone, page: 51)
         #expect(reader.visibleSides == [51])

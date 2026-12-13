@@ -47,7 +47,9 @@ final class PageCurlController: UIViewController {
     private var sequence: BookSequence
     private var watermarkID: String?
     private var currentPage = 1
-    private var isTurning = false
+    /// Quick swipes overlap, so turns are counted: one ending does not mean the pages are at rest.
+    private var activeTurns = 0
+    private var isTurning: Bool { activeTurns > 0 }
     private var pendingPage: Int?
 
     var visibleSides: [Int] { pages?.viewControllers?.compactMap { ($0 as? BookPageController)?.side } ?? [] }
@@ -145,7 +147,7 @@ final class PageCurlController: UIViewController {
         pages?.willMove(toParent: nil)
         pages?.view.removeFromSuperview()
         pages?.removeFromParent()
-        isTurning = false
+        activeTurns = 0
         pendingPage = nil
 
         let isSpread = sequence.layout.isSpread
@@ -181,20 +183,29 @@ final class PageCurlController: UIViewController {
         guard let pages, target != visible else { return }
         scrollView.setZoomScale(1, animated: false)
         let animated = animated && view.window != nil && !UIAccessibility.isReduceMotionEnabled
-        setTurning(animated)
+        if animated { beginTurn() }
         pages.setViewControllers(target.map(makePage), direction: (target.first ?? 0) > (visible.first ?? 0) ? .forward : .reverse,
                                  animated: animated) { [weak self, weak pages] _ in
             guard let self, animated, self.pages === pages else { return }
-            // Not inside the completion itself: the controller is still finishing this turn.
-            DispatchQueue.main.async { self.finishTurn() }
+            self.finishTurn(of: pages)
         }
     }
 
-    private func finishTurn() {
-        setTurning(false)
-        if let page = pendingPage {
-            pendingPage = nil
-            go(to: page, animated: true)
+    private func beginTurn() {
+        activeTurns += 1
+        updateGestures()
+    }
+
+    /// Runs a moment later: inside its own callbacks the controller is still finishing this turn.
+    private func finishTurn(of controller: UIPageViewController?) {
+        DispatchQueue.main.async {
+            guard self.pages === controller else { return }  // folded meanwhile: a new count has started
+            self.activeTurns = max(0, self.activeTurns - 1)
+            self.updateGestures()
+            if !self.isTurning, let page = self.pendingPage {
+                self.pendingPage = nil
+                self.go(to: page, animated: true)
+            }
         }
     }
 
@@ -210,11 +221,6 @@ final class PageCurlController: UIViewController {
     }
 
     // MARK: - Gestures
-
-    private func setTurning(_ turning: Bool) {
-        isTurning = turning
-        updateGestures()
-    }
 
     /// Turning and zooming never compete: no turn while zoomed in, no pinch during a turn.
     private func updateGestures() {
@@ -278,7 +284,8 @@ extension PageCurlController: UIPageViewControllerDataSource, UIPageViewControll
     }
 
     func pageViewController(_ controller: UIPageViewController, willTransitionTo pending: [UIViewController]) {
-        setTurning(true)
+        guard controller === pages else { return }
+        beginTurn()
     }
 
     func pageViewController(_ controller: UIPageViewController, didFinishAnimating finished: Bool,
@@ -289,6 +296,6 @@ extension PageCurlController: UIPageViewControllerDataSource, UIPageViewControll
             currentPage = max(1, first)
             onPageChange(currentPage)
         }
-        finishTurn()
+        finishTurn(of: controller)
     }
 }

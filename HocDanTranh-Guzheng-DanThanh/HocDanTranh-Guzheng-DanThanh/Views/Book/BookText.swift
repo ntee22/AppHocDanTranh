@@ -23,4 +23,21 @@ enum BookText {
                              : "Chưa mở được trang này. Bạn thử lại nhé."
         }
     }
+
+
+    /// Why a purchased book did not open. A refusal is always named, even right after buying or restoring.
+    static func openingMessage(for error: Error, justBought: Bool) -> String {
+        switch error {
+        case PlaybackError.notPurchased, PlaybackError.tooManyDevices:
+            return message(for: error)
+        case _ where justBought:
+            return isEnglish ? "Purchase complete. The book will load when you are back online."
+                             : "Đã mua thành công. Sách sẽ tải lại khi có kết nối."
+        case BookPageError.offline:
+            return isEnglish ? "Connect to the internet once to download the book."
+                             : "Bạn cần có mạng trong lần mở đầu tiên để tải sách về máy."
+        default:
+            return message(for: error)
+        }
+    }
 }

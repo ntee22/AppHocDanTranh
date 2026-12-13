@@ -48,12 +48,16 @@ struct BookReaderView: View {
         }
         .onChange(of: payment.hasPurchased(book)) { _, owned in
             guard owned else { return }
-            justBought = true
-            Celebration.haptic()
+            // Not on the paywall: an old purchase was confirmed late, so there is nothing to celebrate.
+            if model.isOnPaywall {
+                justBought = true
+                Celebration.haptic()
+            }
             model.unlock()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active, model.accessError != nil { retryOpening() }
+            guard phase == .active else { return }
+            if model.accessError != nil { retryOpening() } else { Task { await model.resumeDownload() } }
         }
         .sheet(isPresented: $showsContents) {
             BookTOCView(entries: model.toc, currentEntry: BookTOC.current(in: model.toc, page: model.page),
@@ -96,9 +100,7 @@ struct BookReaderView: View {
     private var openingState: some View {
         VStack(spacing: 16) {
             if let error = model.accessError {
-                Text(justBought ? (isEnglish ? "Purchase complete. The book will load when you are back online."
-                                             : "Đã mua thành công. Sách sẽ tải lại khi có kết nối.")
-                                : openingMessage(for: error))
+                Text(BookText.openingMessage(for: error, justBought: justBought))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Color.inkSoft)
                 Button(BookText.retry, action: retryOpening)
@@ -112,14 +114,6 @@ struct BookReaderView: View {
         }
         .padding(32)
         .frame(maxWidth: 420)
-    }
-
-    private func openingMessage(for error: Error) -> String {
-        if case BookPageError.offline = error {
-            return isEnglish ? "Connect to the internet once to download the book."
-                             : "Bạn cần có mạng trong lần mở đầu tiên để tải sách về máy."
-        }
-        return BookText.message(for: error)
     }
 
     private func retryOpening() {
