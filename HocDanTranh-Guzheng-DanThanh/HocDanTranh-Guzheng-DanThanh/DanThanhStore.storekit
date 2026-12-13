@@ -198,6 +198,26 @@
       "productID" : "song_suthanhhoa_combo",
       "referenceName" : "Sứ Thanh Hoa Combo",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "149000",
+      "familyShareable" : false,
+      "internalID" : "book_cotranh",
+      "localizations" : [
+        {
+          "description" : "Sách 113 trang, đọc ngay trong app",
+          "displayName" : "Giáo trình Cổ Tranh",
+          "locale" : "vi"
+        },
+        {
+          "description" : "113-page guzheng course book, read in the app",
+          "displayName" : "Guzheng Course Book",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "book_cotranh",
+      "referenceName" : "Giáo trình Cổ Tranh",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {

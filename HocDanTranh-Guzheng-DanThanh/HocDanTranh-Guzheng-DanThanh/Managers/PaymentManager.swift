@@ -36,6 +36,8 @@ enum IAPProductID {
     static let lifetimeAll         = "lifetime_all_2990k"
     // Premium song tutorial (full video + beat) — 299.000 ₫
     static let songSuThanhHoaCombo = "song_suthanhhoa_combo"
+    // E-book "Giáo trình Cổ Tranh" — 149.000 ₫, sold on its own
+    static let bookCoTranh         = "book_cotranh"
 
     /// All product IDs to fetch from App Store
     static let all: [String] = [
@@ -45,7 +47,8 @@ enum IAPProductID {
         songDiVangVideo, songLyNguaVideo,
         bundle5Songs, bundle10Songs, bundle20Songs,
         lifetimeAll,
-        songSuThanhHoaCombo
+        songSuThanhHoaCombo,
+        bookCoTranh
     ]
 }
 
@@ -89,7 +92,7 @@ class PaymentManager: ObservableObject {
         guard FeatureFlags.iapEnabled else { return }
         Task {
             await loadProducts()
-            await updatePurchasedProducts()
+            await refreshEntitlements()
             await observeTransactions()
         }
     }
@@ -134,7 +137,7 @@ class PaymentManager: ObservableObject {
         switch result {
         case .success(let verification):
             let transaction = try checkVerified(verification)
-            await updatePurchasedProducts()
+            await refreshEntitlements()
             await transaction.finish()
 
         case .userCancelled:
@@ -155,7 +158,7 @@ class PaymentManager: ObservableObject {
         isProcessing = true
         defer { isProcessing = false }
         try await AppStore.sync()
-        await updatePurchasedProducts()
+        await refreshEntitlements()
     }
 
     /// Re-syncs with the App Store (asks the user to sign in) and returns a message to show.
@@ -171,7 +174,7 @@ class PaymentManager: ObservableObject {
         } catch {
             return error.localizedDescription
         }
-        await updatePurchasedProducts()
+        await refreshEntitlements()
         let titles = ownedTitles()
         if titles.isEmpty {
             return isEnglish ? "No purchases were found on this Apple ID."
@@ -186,6 +189,7 @@ class PaymentManager: ObservableObject {
     private func ownedTitles() -> [String] {
         var titles = PremiumSong.catalog.filter { hasPurchased($0) }.map(\.title)
         if hasPurchasedCourse { titles.append("Khóa học") }
+        if hasPurchased(Book.coTranh) { titles.append(Book.coTranh.title) }
         return titles
     }
 
@@ -207,6 +211,26 @@ class PaymentManager: ObservableObject {
             purchasedProductIDs.contains(IAPProductID.lifetimeAll)
     }
 
+    /// A book is unlocked only by its own product: no bundle or lifetime pass includes it.
+    func hasPurchased(_ book: Book) -> Bool {
+        guard FeatureFlags.iapEnabled else { return false }
+        #if DEBUG
+        if debugForceLocked { return false }
+        if ProcessInfo.processInfo.arguments.contains("-simulatePurchased") { return true }
+        #endif
+        return purchasedProductIDs.contains(book.productID)
+    }
+
+    /// Deletes the downloaded pages of a refunded book. An empty entitlement list is not enough:
+    /// it can also mean the App Store has not answered yet.
+    private func removeRefundedBooks() async {
+        for book in [Book.coTranh] where !purchasedProductIDs.contains(book.productID) {
+            guard case .verified(let latest) = await Transaction.latest(for: book.productID),
+                  latest.revocationDate != nil else { continue }
+            try? await BookPageStore.shared(for: book).removeAll()
+        }
+    }
+
     // MARK: - Private
 
     private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
@@ -218,7 +242,7 @@ class PaymentManager: ObservableObject {
         }
     }
 
-    private func updatePurchasedProducts() async {
+    func refreshEntitlements() async {
         var ids = Set<String>()
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
@@ -226,13 +250,14 @@ class PaymentManager: ObservableObject {
             ids.insert(transaction.productID)
         }
         purchasedProductIDs = ids
+        await removeRefundedBooks()
     }
 
     private func observeTransactions() async {
         for await result in Transaction.updates {
             guard case .verified(let transaction) = result else { continue }
             await transaction.finish()
-            await updatePurchasedProducts()
+            await refreshEntitlements()
         }
     }
 
