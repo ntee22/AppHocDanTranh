@@ -124,8 +124,9 @@ fun BookHeroCard(book: Book, onOpen: () -> Unit, modifier: Modifier = Modifier) 
     message?.let { text ->
         AlertDialog(
             onDismissRequest = { message = null },
-            confirmButton = { TextButton(onClick = { message = null }) { Text("OK") } },
-            text = { Text(stringResource(text)) },
+            confirmButton = { TextButton(onClick = { message = null }) { Text("OK", color = VintageColors.woodDark) } },
+            text = { Text(stringResource(text), color = VintageColors.inkDark) },
+            containerColor = VintageColors.paperWarm,
         )
     }
 }

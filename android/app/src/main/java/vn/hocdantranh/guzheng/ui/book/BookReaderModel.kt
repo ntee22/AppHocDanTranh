@@ -45,7 +45,8 @@ class BookReaderModel(
 
     val lastReadablePage: Int get() = if (isOwned) pageCount else book.previewPageCount
     val isOnPaywall: Boolean get() = page > lastReadablePage
-    val currentTitle: String? get() = BookToc.current(toc, page)?.title
+    /** The lesson being read; none on the paywall, which the screen titles with the book. */
+    val currentTitle: String? get() = if (isOnPaywall) null else BookToc.current(toc, page)?.title
 
     fun jump(target: Int) {
         page = target.coerceIn(1, if (isOwned) pageCount else lastReadablePage + 1)

@@ -46,6 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -157,6 +158,23 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
         ) {
             val isSpread = maxWidth >= 600.dp && maxWidth > maxHeight
             val sequence = BookSequence(BookLayout(model.pageCount, isSpread), model.lastReadablePage)
+            // Ready the pages a turn either way would show, so a page never lifts off a blank one.
+            LaunchedEffect(sequence, model.page, model.isOwned, model.watermarkId) {
+                model.prefetch()
+                if (model.isOwned && model.watermarkId == null) return@LaunchedEffect
+                val around = listOfNotNull(sequence.next(model.page), sequence.previous(model.page))
+                    .flatMap { sequence.sides(it) }
+                    .mapNotNull { (sequence.content(it) as? BookPageContent.Page)?.number }
+                for (number in around) {
+                    try {
+                        loadPage(context, model, number, cache)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // The page shows its own error when it comes into view.
+                    }
+                }
+            }
             val pagesAcross = if (isSpread) 2 else 1
             val width = min(maxWidth, maxHeight / PAGE_ASPECT * pagesAcross)
             PageFlipper(
@@ -270,8 +288,9 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
     message?.let { text ->
         AlertDialog(
             onDismissRequest = { message = null },
-            confirmButton = { TextButton(onClick = { message = null }) { Text("OK") } },
-            text = { Text(stringResource(text)) },
+            confirmButton = { TextButton(onClick = { message = null }) { Text("OK", color = VintageColors.woodDark) } },
+            text = { Text(stringResource(text), color = VintageColors.inkDark) },
+            containerColor = VintageColors.paperWarm,
         )
     }
 }
@@ -302,23 +321,18 @@ private fun PageImage(page: Int, model: BookReaderModel, cache: LruCache<String,
     // A bought book waits for the buyer's tag, so no paid page is ever shown without it.
     val ready = !owned || model.watermarkId != null
     var attempt by remember { mutableIntStateOf(0) }
-    val key = "${if (owned) "own" else "trial"}-$page"
+    val key = pageKey(owned, page)
     val result by produceState<Result<ImageBitmap>?>(cache.get(key)?.let { Result.success(it) }, key, ready, attempt) {
-        if (value?.isSuccess == true || !ready) return@produceState
+        // The slot is reused when the page changes, so never keep the previous page's image.
+        val cached = cache.get(key)
+        if (cached != null) {
+            value = Result.success(cached)
+            return@produceState
+        }
         value = null
+        if (!ready) return@produceState
         value = try {
-            val bytes = if (owned) {
-                model.pageData(page)
-            } else {
-                withContext(Dispatchers.IO) {
-                    context.assets.open(model.book.previewAsset(page)!!).use { it.readBytes() }
-                }
-            }
-            val bitmap = withContext(Dispatchers.Default) {
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-            } ?: error("not an image")
-            cache.put(key, bitmap)
-            Result.success(bitmap)
+            Result.success(loadPage(context, model, page, cache))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -345,6 +359,31 @@ private fun PageImage(page: Int, model: BookReaderModel, cache: LruCache<String,
             model.accessError == null -> CircularProgressIndicator(color = VintageColors.woodDark, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
         }
     }
+}
+
+private fun pageKey(owned: Boolean, page: Int) = "${if (owned) "own" else "trial"}-$page"
+
+/** Reads and decodes [page], a trial page from the app or a bought one from the store, and keeps it in [cache]. */
+private suspend fun loadPage(
+    context: Context,
+    model: BookReaderModel,
+    page: Int,
+    cache: LruCache<String, ImageBitmap>,
+): ImageBitmap {
+    val key = pageKey(model.isOwned, page)
+    cache.get(key)?.let { return it }
+    val bytes = if (model.isOwned) {
+        model.pageData(page)
+    } else {
+        withContext(Dispatchers.IO) {
+            context.assets.open(model.book.previewAsset(page)!!).use { it.readBytes() }
+        }
+    }
+    val bitmap = withContext(Dispatchers.Default) {
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+    } ?: error("not an image")
+    cache.put(key, bitmap)
+    return bitmap
 }
 
 /** The purchase tag, faint and repeated across the page, so a leaked copy can be traced. */
@@ -474,7 +513,8 @@ private fun PageDialog(pageCount: Int, onGo: (Int) -> Unit, onDismiss: () -> Uni
     val number = BookReaderModel.pageNumber(text)?.takeIf { it in 1..pageCount }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.book_go_to_page)) },
+        containerColor = VintageColors.paperWarm,
+        title = { Text(stringResource(R.string.book_go_to_page), fontFamily = FontFamily.Serif, color = VintageColors.inkDark) },
         text = {
             OutlinedTextField(
                 value = text,
@@ -483,9 +523,17 @@ private fun PageDialog(pageCount: Int, onGo: (Int) -> Unit, onDismiss: () -> Uni
                 placeholder = { Text("1–$pageCount") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { number?.let(onGo) }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = VintageColors.woodDark,
+                    cursorColor = VintageColors.woodDark,
+                ),
             )
         },
-        confirmButton = { TextButton(onClick = { number?.let(onGo) }, enabled = number != null) { Text(stringResource(R.string.book_go)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.book_cancel)) } },
+        confirmButton = {
+            TextButton(onClick = { number?.let(onGo) }, enabled = number != null) {
+                Text(stringResource(R.string.book_go), color = if (number != null) VintageColors.woodDark else VintageColors.inkMuted)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.book_cancel), color = VintageColors.inkSoft) } },
     )
 }

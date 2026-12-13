@@ -1,5 +1,7 @@
 package vn.hocdantranh.guzheng.ui.book
 
+import vn.hocdantranh.guzheng.data.book.TocLevel
+import vn.hocdantranh.guzheng.data.book.TocEntry
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
@@ -82,6 +84,15 @@ class BookReaderModelTest {
         assertEquals(60, prefs.getInt(BookReaderModel.lastPageKey(book), 0))
         model.jump(500)
         assertEquals(113, model.page)
+    }
+
+    @Test fun thePaywallIsNotTitledWithTheLessonItHides() = runTest {
+        val toc = listOf(TocEntry("Lời nói đầu", 1, TocLevel.ITEM), TocEntry("(1) Hoa", 10, TocLevel.ITEM))
+        val model = BookReaderModel(book, store(), isOwned = false, prefs = prefs, bundledToc = toc)
+        model.jump(3)
+        assertEquals("Lời nói đầu", model.currentTitle)
+        model.jump(10)
+        assertNull(model.currentTitle)
     }
 
     @Test fun buyingOnThePaywallShowsThePageItHid() = runTest {
