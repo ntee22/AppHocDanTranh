@@ -232,10 +232,25 @@ struct SheetMusicView: View {
 
     // MARK: Content
 
-    @ViewBuilder
+    /// The book scrolls with the list and stays up whatever happens to the list; a search hides it.
     private var content: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 10) {
+                if searchText.isEmpty {
+                    BookHeroCard(book: .coTranh)
+                        .padding(.bottom, 4)
+                }
+                sheetList
+            }
+            .padding(.horizontal, 18)
+            .readableContentWidth()
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    @ViewBuilder
+    private var sheetList: some View {
         if let errorMsg = repo.errorMessage {
-            Spacer()
             VStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 32))
@@ -254,18 +269,10 @@ struct SheetMusicView: View {
                     .padding(.top, 4)
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 60)
-            Spacer()
+            .padding(.top, 40)
         } else if repo.isLoading && repo.sheets.isEmpty {
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 10) {
-                    ForEach(0..<6, id: \.self) { _ in SheetSkeletonCard() }
-                }
-                .padding(.horizontal, 18)
-                .readableContentWidth()
-            }
+            ForEach(0..<6, id: \.self) { _ in SheetSkeletonCard() }
         } else if filtered.isEmpty {
-            Spacer()
             VStack(spacing: 12) {
                 Text("樂")
                     .font(.system(size: 48))
@@ -278,21 +285,13 @@ struct SheetMusicView: View {
                     .foregroundColor(Color.inkMuted)
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 60)
-            Spacer()
+            .padding(.top, 40)
         } else {
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 10) {
-                    ForEach(filtered) { sheet in
-                        SheetCard(sheet: sheet) {
-                            selectedSheet = sheet
-                        }
-                    }
+            ForEach(filtered) { sheet in
+                SheetCard(sheet: sheet) {
+                    selectedSheet = sheet
                 }
-                .padding(.horizontal, 18)
-                .readableContentWidth()
             }
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 }
