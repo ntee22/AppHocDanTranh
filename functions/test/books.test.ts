@@ -1,13 +1,15 @@
 import { describe, it, expect } from "vitest";
+import type { DeviceList } from "../src/devices";
 import { grantBook, type BookDeps } from "../src/books";
 
 function deps(over: Partial<BookDeps> = {}) {
-  const saved: Record<string, string[]> = {};
+  const saved: Record<string, DeviceList> = {};
   const signed: string[] = [];
   const d: BookDeps = {
     bundleId: "app.bundle",
     verify: async () => ({ productId: "book_cotranh", bundleId: "app.bundle", originalTransactionId: "777" }),
-    loadDevices: async (id) => saved[id] ?? [],
+    loadDevices: async (id) => saved[id] ?? { devices: [], seen: {} },
+    now: () => 1000,
     saveDevices: async (id, v) => { saved[id] = v; },
     signKey: async (key) => { signed.push(key); return "signed:" + key; },
     ...over,
@@ -26,7 +28,7 @@ describe("grantBook", () => {
     expect(r.pageURLs[112]).toBe("signed:co-tranh/v1/113.jpg");
     expect(r.tocURL).toBe("signed:co-tranh/v1/toc.json");
     expect(r.watermarkID).toMatch(/^[0-9a-f]{8}$/);
-    expect(saved["ios_777"]).toEqual(["dev1"]);
+    expect(saved["ios_777"]).toMatchObject({ devices: ["dev1"] });
   });
 
   const tx = { productId: "book_cotranh", bundleId: "app.bundle", originalTransactionId: "777" };
@@ -35,7 +37,7 @@ describe("grantBook", () => {
     ["a refunded purchase", { verify: async () => ({ ...tx, revocationDate: 5 }) }, {}, "permission-denied"],
     ["a purchase from another app", { verify: async () => ({ ...tx, bundleId: "evil" }) }, {}, "permission-denied"],
     ["a bad signature", { verify: async () => { throw new Error("bad"); } }, {}, "unauthenticated"],
-    ["the fourth device", { loadDevices: async () => ["a", "b", "c"] }, {}, "resource-exhausted"],
+    ["a fourth device right after a swap", { loadDevices: async () => ({ devices: ["a", "b", "c"], seen: {}, swappedAt: 1000 }) }, {}, "resource-exhausted"],
     ["an unknown book", {}, { bookId: "nope" }, "not-found"],
     ["a book id from Object.prototype", {}, { bookId: "constructor" }, "not-found"],
     ["a missing transaction", {}, { signedTransaction: "" }, "invalid-argument"],

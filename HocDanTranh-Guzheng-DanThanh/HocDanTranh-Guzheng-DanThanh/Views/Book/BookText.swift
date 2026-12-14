@@ -16,8 +16,8 @@ enum BookText {
             return isEnglish ? "The App Store has not confirmed this purchase. Open Settings and restore purchases."
                              : "App Store chưa xác nhận giao dịch mua sách. Bạn vào Cài đặt, bấm Khôi phục giao dịch nhé."
         case PlaybackError.tooManyDevices:
-            return isEnglish ? "This book is already used on 3 devices. Contact support if you changed devices."
-                             : "Sách này đã dùng trên 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy."
+            return isEnglish ? "This book is on 3 devices and changed devices in the last 30 days. Try again later or contact support."
+                             : "Sách này đang dùng trên 3 thiết bị và vừa đổi máy trong 30 ngày qua. Bạn thử lại sau hoặc liên hệ hỗ trợ."
         default:
             return isEnglish ? "This page could not be opened. Please try again."
                              : "Chưa mở được trang này. Bạn thử lại nhé."

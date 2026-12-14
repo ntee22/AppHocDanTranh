@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { registerDevice } from "./devices";
+import { registerDevice, type DeviceList } from "./devices";
 
 export type ErrorCode = "invalid-argument" | "not-found" | "unauthenticated" | "permission-denied" | "resource-exhausted" | "unavailable";
 
@@ -20,8 +20,10 @@ export interface EntitlementDeps {
   platform?: "ios" | "android";
   /** Checks the store's proof of purchase: a StoreKit 2 JWS on iOS, a purchase token on Android. */
   verify: (signedTransaction: string, productId: string) => Promise<VerifiedTransaction>;
-  loadDevices: (entitlementId: string) => Promise<string[]>;
-  saveDevices: (entitlementId: string, devices: string[]) => Promise<void>;
+  loadDevices: (entitlementId: string) => Promise<DeviceList>;
+  saveDevices: (entitlementId: string, list: DeviceList) => Promise<void>;
+  /** Milliseconds since 1970; tests pin it. */
+  now?: () => number;
 }
 
 /** Same derivation as the app's AnonymousBuyerID: first 4 bytes of SHA-256, as hex. */
@@ -45,9 +47,9 @@ export async function checkEntitlement(
   }
 
   const entitlementId = `${d.platform ?? "ios"}_${tx.originalTransactionId}`;
-  const { allowed, devices } = registerDevice(await d.loadDevices(entitlementId), i.deviceId);
+  const { allowed, list } = registerDevice(await d.loadDevices(entitlementId), i.deviceId, (d.now ?? Date.now)());
   if (!allowed) throw new GrantError("resource-exhausted", "too many devices for this purchase");
-  await d.saveDevices(entitlementId, devices);
+  await d.saveDevices(entitlementId, list);
 
   return { watermarkID: watermarkFor(tx.originalTransactionId) };
 }

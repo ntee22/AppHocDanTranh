@@ -46,14 +46,35 @@ describe("catalog", () => {
 });
 
 describe("registerDevice", () => {
-  it("allows a known device and adds new ones up to the limit", () => {
-    expect(registerDevice(["a"], "a", 3)).toEqual({ allowed: true, devices: ["a"] });
-    expect(registerDevice(["a"], "b", 3)).toEqual({ allowed: true, devices: ["a", "b"] });
+  const DAY = 24 * 60 * 60 * 1000;
+  const NOW = 100 * DAY;
+  const list = (devices: string[], seen: Record<string, number> = {}, swappedAt?: number) => ({ devices, seen, swappedAt });
+
+  it("allows a known device and adds new ones up to the limit, noting when each was last seen", () => {
+    expect(registerDevice(list(["a"]), "a", NOW)).toEqual({ allowed: true, list: list(["a"], { a: NOW }) });
+    expect(registerDevice(list(["a"], { a: 5 }), "b", NOW)).toEqual({ allowed: true, list: list(["a", "b"], { a: 5, b: NOW }) });
   });
-  it("refuses a fourth device and leaves the list unchanged", () => {
-    expect(registerDevice(["a", "b", "c"], "d", 3)).toEqual({ allowed: false, devices: ["a", "b", "c"] });
+
+  it("lets a fourth device replace the one unused longest, once every 30 days", () => {
+    const full = list(["a", "b", "c"], { a: NOW - 2 * DAY, b: NOW - 9 * DAY, c: NOW - DAY });
+    expect(registerDevice(full, "d", NOW)).toEqual({
+      allowed: true,
+      list: list(["a", "c", "d"], { a: NOW - 2 * DAY, c: NOW - DAY, d: NOW }, NOW),
+    });
   });
+
+  it("refuses a second swap within 30 days and leaves the list unchanged", () => {
+    const full = list(["a", "b", "c"], {}, NOW - 29 * DAY);
+    expect(registerDevice(full, "d", NOW)).toEqual({ allowed: false, list: full });
+    expect(registerDevice(list(["a", "b", "c"], {}, NOW - 30 * DAY), "d", NOW).allowed).toBe(true);
+  });
+
+  it("treats devices saved before dates were kept as the oldest", () => {
+    const r = registerDevice(list(["a", "b", "c"], { a: NOW, c: NOW }), "d", NOW);
+    expect(r.list.devices).toEqual(["a", "c", "d"]);
+  });
+
   it("refuses an empty device id", () => {
-    expect(registerDevice([], "", 3).allowed).toBe(false);
+    expect(registerDevice(list([]), "", NOW).allowed).toBe(false);
   });
 });

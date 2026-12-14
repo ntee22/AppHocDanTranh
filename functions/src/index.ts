@@ -41,9 +41,20 @@ function entitlementDeps(data: Record<string, unknown>): EntitlementDeps {
     verify: platform === "android"
       ? makePlayVerifier(ANDROID_PACKAGE.value())
       : makeAppleVerifier(IOS_BUNDLE_ID.value(), Number(APPLE_APP_ID.value()) || undefined),
-    loadDevices: async (id) => ((await entitlement(id).get()).get("devices") as string[] | undefined) ?? [],
-    saveDevices: async (id, devices) => {
-      await entitlement(id).set({ platform, devices, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    loadDevices: async (id) => {
+      const doc = await entitlement(id).get();
+      return {
+        devices: (doc.get("devices") as string[] | undefined) ?? [],
+        seen: (doc.get("seen") as Record<string, number> | undefined) ?? {},
+        swappedAt: doc.get("swappedAt") as number | undefined,
+      };
+    },
+    saveDevices: async (id, { devices, seen, swappedAt }) => {
+      // set without merge: a replaced device's date must go, not linger in the map.
+      await entitlement(id).set({
+        platform, devices, seen, ...(swappedAt === undefined ? {} : { swappedAt }),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
     },
   };
 }

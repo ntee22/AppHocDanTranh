@@ -33,7 +33,7 @@ enum PlaybackError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notPurchased: return "Bạn chưa mở khóa bài này."
-        case .tooManyDevices: return "Gói này đã dùng trên quá 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy."
+        case .tooManyDevices: return "Gói này đang dùng trên 3 thiết bị và vừa đổi máy trong 30 ngày qua. Bạn thử lại sau hoặc liên hệ hỗ trợ."
         case .unavailable:  return "Chưa thể phát video lúc này. Vui lòng thử lại sau."
         }
     }
@@ -114,7 +114,7 @@ enum PurchaseBackend {
         guard let jws = await signedTransaction(forProductID: productID) else {
             throw PlaybackError.notPurchased
         }
-        let deviceId = UIDevice.current.identifierForVendor?.uuidString ?? ""
+        let deviceId = DeviceID.current()
 
         var request = URLRequest(url: root.appending(path: function), timeoutInterval: 20)
         request.httpMethod = "POST"
