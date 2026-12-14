@@ -104,3 +104,15 @@ node_modules/
 # Signing keys — never commit
 *.jks
 *.keystore
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+*.apk
+*.aab
+android/keystore.properties
+!android/gradle/wrapper/gradle-wrapper.jar

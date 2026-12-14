@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Học Đàn Tranh - Guzheng - Đan Thanh</string>
+
+    <!-- Tab bar — order must match iOS MainTabView -->
+    <string name="tab_lessons">Khóa học</string>
+    <string name="tab_video">Video</string>
+    <string name="tab_tuner">Lên dây</string>
+    <string name="tab_sheet">Sheet</string>
+    <string name="tab_settings">Cài đặt</string>
+
+    <!-- Placeholder screen copy, replaced tab by tab -->
+    <string name="screen_coming_soon">Đang phát triển</string>
+
+    <!-- Lessons masthead. The hero lines and the 卷 一 mark stay as-is in both locales,
+         exactly as on iOS. -->
+    <string name="lessons_volume_mark">卷 一</string>
+    <string name="lessons_volume_one">Volume One</string>
+    <string name="lessons_hero_line1">Hành trình</string>
+    <string name="lessons_hero_line2">Đàn Tranh</string>
+    <string name="lessons_blurb">Khóa học online tại nhà do Đan Thanh Đàn Tranh và người thầm lặng đứng sau xây dựng nên 🍵 Mong mọi người ở phương xa đều có thể chinh phục đàn Guzheng nhé. Chúc bạn học vui 🥰</string>
+
+    <!-- Progress card -->
+    <string name="lessons_progress_in_progress">📖 Đang học</string>
+    <string name="lessons_progress_done">🎉 Hoàn thành</string>
+    <string name="lessons_all_done">Bạn đã hoàn thành tất cả! 🥳</string>
+    <string name="lessons_next">Tiếp</string>
+    <string name="lessons_progress_ratio">%1$d trên %2$d bài học miễn phí đã mở</string>
+
+    <!-- Section header -->
+    <string name="lessons_contents">Mục lục</string>
+    <string name="lessons_all_lessons">Tất cả bài học 🎼</string>
+
+    <!-- Lesson rows -->
+    <string name="lesson_badge_free">Miễn phí</string>
+    <string name="lesson_badge_coming_soon">Coming Soon</string>
+    <string name="lesson_locked">Chưa mở khóa</string>
+
+    <!-- Lesson detail -->
+    <string name="lesson_detail_prefix">Bài %1$s · %2$s</string>
+    <string name="lesson_badge_free_marked">✦ Miễn phí</string>
+    <string name="lesson_badge_coming_soon_marked">⏳ Coming Soon</string>
+    <string name="lesson_coming_soon_title">Bài học sắp ra mắt 🚧</string>
+    <string name="lesson_coming_soon_body">Hãy hoàn thành các bài trước rồi quay lại nhé!\nĐan Thanh đang dồn sức lực để làm bài này cho bạn 🎬</string>
+    <string name="lesson_youll_learn">Bạn sẽ học được</string>
+    <string name="lesson_practice_tips">Practice tips · Lời khuyên</string>
+    <string name="lesson_fun_fact">Thú vị đó!</string>
+    <string name="lesson_default_description">%1$s. Hãy ngồi đúng tư thế, thả lỏng vai và để những ngón tay chạm nhẹ vào dây — đừng căng thẳng như thi đại học nhé! 😄</string>
+    <string name="lesson_default_tip_1">🪑 Ngồi thẳng, vai buông thả tự nhiên — hãy tưởng tượng bạn đang ngồi thiền.</string>
+    <string name="lesson_default_tip_2">⏰ Luyện 10 phút mỗi ngày còn hơn 1 giờ cuối tuần. Kiên nhẫn là bí kíp số 1!</string>
+    <string name="lesson_back">Quay lại</string>
+
+    <!-- Player -->
+    <string name="lesson_player_error">Video không thể phát trong ứng dụng</string>
+    <string name="lesson_watch_on_youtube">Xem trên YouTube ↗</string>
+    <!-- Video tab -->
+    <string name="video_header_title">"Bài hát "</string>
+    <string name="video_header_accent">Guzheng</string>
+    <string name="video_header_tagline">💡 Tip &amp; Trick hữu ích</string>
+    <string name="video_overline">影片 · Video</string>
+    <string name="video_category_all">Tất cả</string>
+    <string name="video_category_intro">Giới thiệu</string>
+    <string name="video_category_songs">Bài hát</string>
+    <string name="video_category_tips">Tip &amp; Trick</string>
+    <string name="video_category_tutorial">Hướng dẫn</string>
+    <string name="video_empty">Chưa có video nào 🎬</string>
+    <string name="video_play">Phát video</string>
+    <string name="video_open_failed">Không mở được video</string>
+    <string name="premium_shelf_title">Bài hát độc quyền</string>
+    <string name="premium_view_details">Xem chi tiết</string>
+    <string name="premium_trailer_caption">Trailer miễn phí · bản full chỉ có trên app</string>
+    <string name="premium_includes">Gói bao gồm</string>
+    <string name="premium_coming_soon">Sắp mở bán</string>
+    <string name="premium_unlock">Mở khóa bài hát</string>
+    <string name="premium_buy_once">Mua một lần, xem mãi mãi</string>
+    <!-- Sheet tab -->
+    <string name="sheet_overline">樂譜 · Sheet Nhạc</string>
+    <string name="sheet_header_title">"Sheet "</string>
+    <string name="sheet_header_accent">Guzheng</string>
+    <string name="sheet_header_tagline">Những sheet Guzheng tinh tuyển được Đan Thanh biên soạn và sưu tầm cho mọi người 🎶</string>
+    <string name="sheet_search_hint">Nhập tên bài hát bạn muốn tìm</string>
+    <string name="sheet_search_clear">Xoá tìm kiếm</string>
+    <string name="sheet_pages_count">%1$d trang</string>
+    <string name="sheet_badge_free">Miễn phí</string>
+    <string name="sheet_badge_premium">Premium</string>
+    <string name="sheet_locked">Sheet premium</string>
+    <string name="sheet_empty">Chưa có sheet nào cả 📭</string>
+    <string name="sheet_empty_search">Không tìm thấy \"%1$s\" 🔍</string>
+    <string name="sheet_error_title">Ối, tải không được rồi 😵</string>
+    <string name="sheet_error_retry">🔄 Thử lại</string>
+    <string name="sheet_open">Mở sheet</string>
+    <string name="sheet_back">Quay lại</string>
+    <string name="sheet_viewer_hint">👆 Nhấn vào trang để phóng to xem cho rõ nhé!</string>
+    <string name="sheet_page_load_failed">Không thể tải trang %1$d</string>
+    <string name="sheet_page_number">Trang %1$d</string>
+    <string name="sheet_zoom_hint">🤏 Chụm để phóng to · 👆👆 Nhấp đúp để reset</string>
+    <string name="sheet_zoom_close">Đóng</string>
+    <!-- Settings tab -->
+    <string name="settings_overline">設定 · Cài đặt</string>
+    <string name="settings_header_title">"Cài "</string>
+    <string name="settings_header_accent">đặt</string>
+    <string name="settings_language_overline">Ngôn ngữ · Language</string>
+    <string name="settings_language_vi">Tiếng Việt</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_section_about">Về Đan Thanh</string>
+    <string name="settings_bio_name">Đan Thanh Đàn Tranh</string>
+    <string name="settings_bio_subtitle">Guzheng · Đàn Tranh</string>
+    <string name="settings_bio_body">Đan Thanh có các khóa offline tại Tân Bình và Gò Vấp, có khóa học online tập thể và cả dạy kèm 1-1. Mọi người hãy liên hệ nếu có thắc mắc và góp ý nhé, cảm ơn đã ủng hộ!</string>
+    <string name="settings_facebook_title">Facebook Fanpage</string>
+    <string name="settings_facebook_subtitle">Theo dõi &amp; liên hệ tại đây</string>
+    <string name="settings_tiktok_title">TikTok</string>
+    <string name="settings_tiktok_subtitle">@danthanhdantranh</string>
+    <string name="settings_youtube_title">YouTube</string>
+    <string name="settings_youtube_subtitle">@danthanhdantranh</string>
+    <string name="settings_shopee_title">Shopee — Mua đàn &amp; phụ kiện</string>
+    <string name="settings_shopee_subtitle">Guzheng, móng gảy, phụ kiện — sale liên tục! 🛍️</string>
+    <string name="settings_section_app">Ứng dụng</string>
+    <string name="settings_rate_title">Đánh giá 5 sao ⭐⭐⭐⭐⭐</string>
+    <string name="settings_rate_subtitle">App được tạo ra bởi rất nhiều đam mê và cà phê ☕</string>
+    <string name="settings_share_title">Chia sẻ ứng dụng</string>
+    <string name="settings_share_subtitle">Giới thiệu bạn bè cùng học Guzheng</string>
+    <string name="settings_share_text">Mình đang học Guzheng với app Học Đàn Tranh, rất hay! Bạn thử xem: %1$s</string>
+    <string name="settings_share_chooser">Chia sẻ ứng dụng</string>
+    <string name="settings_feedback_title">Góp ý &amp; Liên hệ</string>
+    <string name="settings_feedback_subtitle">Gửi email cho chúng mình</string>
+    <string name="settings_feedback_subject">Góp ý app Học Đàn Tranh</string>
+    <string name="settings_section_info">Thông tin</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="settings_footer_tagline">Made with 💚 &amp; ☕ in Việt Nam</string>
+    <string name="settings_footer_copyright">© 2025 Đan Thanh Đàn Tranh</string>
+    <string name="settings_open_failed">Không mở được liên kết</string>
+
+    <!-- Paid lessons. Only visible when FeatureFlags.IAP_ENABLED is true. -->
+    <string name="lesson_detail_prefix_no_duration">Bài %1$s</string>
+    <string name="lesson_badge_unlocked">Đã mở khóa</string>
+    <string name="lesson_badge_unlocked_marked">✦ Đã mở khóa</string>
+    <string name="lesson_badge_premium">Khóa học</string>
+    <string name="lesson_badge_premium_marked">🔒 Khóa học</string>
+    <string name="purchase_course_title">Khóa Học Cơ Bản</string>
+    <string name="purchase_course_body">Mở khóa toàn bộ bài 8–16, xem lại không giới hạn.</string>
+    <string name="purchase_course_button">Mở khóa khóa học</string>
+    <string name="purchase_course_button_price">Mở khóa · %1$s</string>
+    <string name="purchase_restore">Khôi phục giao dịch</string>
+    <string name="settings_restore_subtitle">Đã mua trên tài khoản Google Play này</string>
+
+    <!-- Tuner. Vietnamese copy is verbatim from iOS TunerView.swift. -->
+    <string name="tuner_overline">調音 · Tuner</string>
+    <string name="tuner_title">Lên dây</string>
+    <string name="tuner_listening">🎙️ Đang nhận âm</string>
+    <string name="tuner_waiting">👂 Lắng nghe...</string>
+    <string name="tuner_string_prefix">"Dây "</string>
+    <string name="tuner_status_reference">♪ Đang phát mẫu...</string>
+    <string name="tuner_status_locked">✓ Đã đúng!</string>
+    <string name="tuner_status_in_tune">✅ Đúng rồi!</string>
+    <string name="tuner_status_tighten">🔼 Căng thêm +%1$d¢</string>
+    <string name="tuner_status_loosen">🔽 Nới bớt -%1$d¢</string>
+    <string name="tuner_flat">♭ thấp</string>
+    <string name="tuner_sharp">♯ cao</string>
+    <string name="tuner_strings_overline">Dây · 21 strings</string>
+    <string name="tuner_high_marker">Cao ↑</string>
+    <string name="tuner_legend">Dây La (5/A) — dây xanh định vị 💚</string>
+    <string name="tuner_mic_title">Cần quyền micro 🎙️</string>
+    <string name="tuner_mic_body">App cần nghe tiếng đàn để đo cao độ. Âm thanh chỉ được xử lý trên máy, không ghi lại hay gửi đi đâu.</string>
+    <string name="tuner_mic_button">Cho phép micro</string>
+    <string name="tuner_guide_title">Cách lên dây</string>
+    <string name="tuner_guide_step1_title">Tự động lắng nghe</string>
+    <string name="tuner_guide_step1_body">Mặc định app luôn nghe. Đánh vào dây thật, app sẽ tự nhận diện cao độ.</string>
+    <string name="tuner_guide_step2_title">Căng thêm hay nới bớt</string>
+    <string name="tuner_guide_step2_body">Nhìn kim trên thước: lệch phải là cao (♯ nới bớt), lệch trái là thấp (♭ căng thêm). Vào giữa, xanh là đúng.</string>
+    <string name="tuner_guide_step3_title">Chỉnh riêng một dây</string>
+    <string name="tuner_guide_step3_body">Bấm vào một dây bất kỳ để khoá nghe riêng dây đó.</string>
+    <string name="tuner_guide_step4_title">Quay về tự động</string>
+    <string name="tuner_guide_step4_body">Bấm lại đúng dây đang chọn để trở về chế độ nghe tự động.</string>
+    <string name="tuner_guide_start">BẮT ĐẦU LÊN DÂY</string>
+    <string name="tuner_guide_never">Không hiện lần sau</string>
+    <string name="settings_section_tuner">Lên dây</string>
+    <string name="settings_tuner_sensitivity">Độ nhạy tuner</string>
+    <string name="settings_sensitivity_low">Thấp</string>
+    <string name="settings_sensitivity_medium">Vừa</string>
+    <string name="settings_sensitivity_high">Cao</string>
+    <string name="settings_sensitivity_hint_low">Khóa chậm — ổn định nhất, ít báo nhầm.</string>
+    <string name="settings_sensitivity_hint_medium">Tốc độ khóa cân bằng — khuyến nghị.</string>
+    <string name="settings_sensitivity_hint_high">Khóa nhanh — phản hồi nhanh nhưng có thể báo sớm.</string>
+    <string name="playback_not_purchased">Bạn chưa mở khóa bài này.</string>
+    <string name="playback_too_many_devices">Gói này đang dùng trên 3 thiết bị và vừa đổi máy trong 30 ngày qua. Bạn thử lại sau hoặc liên hệ hỗ trợ.</string>
+    <string name="playback_unavailable">Chưa thể phát lúc này. Vui lòng thử lại sau.</string>
+    <string name="premium_unlock_price">Mở khóa · %1$s</string>
+    <string name="premium_owned">Đã mở khóa</string>
+    <string name="premium_beat_title">Nhạc beat</string>
+    <string name="premium_beat_body">Đánh theo như biểu diễn thật</string>
+    <string name="premium_retry">Thử lại</string>
+    <string name="premium_mute">Tắt tiếng</string>
+    <string name="premium_unmute">Bật tiếng</string>
+    <string name="premium_play">Phát</string>
+    <string name="premium_pause">Tạm dừng</string>
+    <string name="premium_unlocked_title">Đã mở khóa!</string>
+    <string name="premium_unlocked_body">Chúc bạn tập đàn thật vui</string>
+    <string name="premium_restore_none">Không tìm thấy giao dịch nào trên tài khoản Google Play này.</string>
+    <string name="premium_restore_done">Đã khôi phục: %1$s. Nội dung đã sẵn sàng.</string>
+    <string name="premium_restore_failed">Chưa kết nối được Google Play. Vui lòng thử lại.</string>
+    <string name="premium_store_unavailable">Chưa lấy được giá từ Google Play. Vui lòng thử lại.</string>
+    <string name="premium_beat_position">Vị trí nhạc beat</string>
+    <string name="premium_back_10">Lùi 10 giây</string>
+    <string name="premium_forward_10">Tới 10 giây</string>
+
+    <!-- Book -->
+    <string name="book_unlocked_body">Cả quyển sách đã mở, chúc bạn đọc vui</string>
+    <string name="book_pages_by">%1$d trang · Đan Thanh</string>
+    <string name="book_read_sample">Đọc thử</string>
+    <string name="book_continue">Đọc tiếp · trang %1$d</string>
+    <string name="book_read">Đọc sách</string>
+    <string name="book_buy">Mua · %1$s</string>
+    <string name="book_buy_loading">Mua sách</string>
+    <string name="book_keep_reading">Đọc tiếp cả quyển</string>
+    <string name="book_paywall_body">%1$d trang bài học, bài tập và bản nhạc. Tải về rồi đọc được cả khi không có mạng.</string>
+    <string name="book_restore">Khôi phục giao dịch</string>
+    <string name="book_devices">Mua một lần, đọc trên tối đa 3 thiết bị</string>
+    <string name="book_android_only">Mua trên Google Play chỉ mở được trên Android</string>
+    <string name="book_page">Trang %1$d</string>
+    <string name="book_page_of">Trang %1$d / %2$d</string>
+    <string name="book_contents">Mục lục</string>
+    <string name="book_close">Đóng</string>
+    <string name="book_go_to_page">Đến trang</string>
+    <string name="book_go">Đến</string>
+    <string name="book_cancel">Hủy</string>
+    <string name="book_retry">Thử lại</string>
+    <string name="book_locked">Cần mua sách</string>
+    <string name="book_err_offline_page">Đang mất mạng và trang này chưa được tải về máy.</string>
+    <string name="book_err_not_purchased">Google Play chưa xác nhận giao dịch mua sách. Bạn bấm Khôi phục giao dịch nhé.</string>
+    <string name="book_err_devices">Sách này đang dùng trên 3 thiết bị và vừa đổi máy trong 30 ngày qua. Bạn thử lại sau hoặc liên hệ hỗ trợ.</string>
+    <string name="book_err_page">Chưa mở được trang này. Bạn thử lại nhé.</string>
+    <string name="book_err_first_offline">Bạn cần có mạng trong lần mở đầu tiên để tải sách về máy.</string>
+    <string name="book_bought_offline">Đã mua thành công. Sách sẽ tải lại khi có kết nối.</string>
+    <string name="book_restore_done">Đã khôi phục sách.</string>
+    <string name="book_restore_none">Không tìm thấy giao dịch mua sách trên tài khoản Google này.</string>
+    <string name="book_restore_failed">Chưa kết nối được Google Play. Bạn thử lại sau nhé.</string>
+    <string name="book_buy_unavailable">Chưa mở được Google Play. Bạn thử lại sau nhé.</string>
+</resources>
