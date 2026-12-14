@@ -182,7 +182,7 @@
     <string name="settings_sensitivity_hint_medium">Tốc độ khóa cân bằng — khuyến nghị.</string>
     <string name="settings_sensitivity_hint_high">Khóa nhanh — phản hồi nhanh nhưng có thể báo sớm.</string>
     <string name="playback_not_purchased">Bạn chưa mở khóa bài này.</string>
-    <string name="playback_too_many_devices">Gói này đã dùng trên quá 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy.</string>
+    <string name="playback_too_many_devices">Gói này đang dùng trên 3 thiết bị và vừa đổi máy trong 30 ngày qua. Bạn thử lại sau hoặc liên hệ hỗ trợ.</string>
     <string name="playback_unavailable">Chưa thể phát lúc này. Vui lòng thử lại sau.</string>
     <string name="premium_unlock_price">Mở khóa · %1$s</string>
     <string name="premium_owned">Đã mở khóa</string>
@@ -227,7 +227,7 @@
     <string name="book_locked">Cần mua sách</string>
     <string name="book_err_offline_page">Đang mất mạng và trang này chưa được tải về máy.</string>
     <string name="book_err_not_purchased">Google Play chưa xác nhận giao dịch mua sách. Bạn bấm Khôi phục giao dịch nhé.</string>
-    <string name="book_err_devices">Sách này đã dùng trên 3 thiết bị. Liên hệ hỗ trợ nếu bạn đổi máy.</string>
+    <string name="book_err_devices">Sách này đang dùng trên 3 thiết bị và vừa đổi máy trong 30 ngày qua. Bạn thử lại sau hoặc liên hệ hỗ trợ.</string>
     <string name="book_err_page">Chưa mở được trang này. Bạn thử lại nhé.</string>
     <string name="book_err_first_offline">Bạn cần có mạng trong lần mở đầu tiên để tải sách về máy.</string>
     <string name="book_bought_offline">Đã mua thành công. Sách sẽ tải lại khi có kết nối.</string>

@@ -171,7 +171,7 @@
     <string name="settings_sensitivity_hint_medium">Balanced lock speed — recommended.</string>
     <string name="settings_sensitivity_hint_high">Locks quickly — very responsive but can match briefly.</string>
     <string name="playback_not_purchased">You have not unlocked this song.</string>
-    <string name="playback_too_many_devices">This purchase is already on 3 devices. Contact support if you changed phones.</string>
+    <string name="playback_too_many_devices">This purchase is on 3 devices and changed devices in the last 30 days. Try again later or contact support.</string>
     <string name="playback_unavailable">Cannot play right now. Please try again later.</string>
     <string name="premium_unlock_price">Unlock · %1$s</string>
     <string name="premium_owned">Unlocked</string>
@@ -216,7 +216,7 @@
     <string name="book_locked">Locked</string>
     <string name="book_err_offline_page">No connection. This page has not been downloaded yet.</string>
     <string name="book_err_not_purchased">Google Play has not confirmed this purchase. Tap Restore purchases.</string>
-    <string name="book_err_devices">This book is already used on 3 devices. Contact support if you changed devices.</string>
+    <string name="book_err_devices">This book is on 3 devices and changed devices in the last 30 days. Try again later or contact support.</string>
     <string name="book_err_page">This page could not be opened. Please try again.</string>
     <string name="book_err_first_offline">Connect to the internet once to download the book.</string>
     <string name="book_bought_offline">Purchase complete. The book will load when you are back online.</string>
