@@ -3,10 +3,12 @@ package vn.hocdantranh.guzheng.data.book
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.util.concurrent.Executors
 import javax.crypto.KeyGenerator
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
@@ -25,7 +27,22 @@ class BookPageStoreTest {
     private val book = Book("test", "book_test", "Test", pageCount = 3, previewPageCount = 1)
     private val dir: File = Files.createTempDirectory("book").toFile()
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-    private val cipher = AesGcmPageCipher { key }
+    private val realCipher = AesGcmPageCipher { key }
+
+    /** Counts decryptions and notes the thread each one ran on. */
+    private inner class CountingCipher : PageCipher {
+        var opens = 0
+        val threads = mutableListOf<String>()
+        override fun seal(data: ByteArray, label: String) = realCipher.seal(data, label)
+        override fun open(sealed: ByteArray, label: String): ByteArray? {
+            opens++
+            threads += Thread.currentThread().name
+            return realCipher.open(sealed, label)
+        }
+    }
+
+    private val cipher = CountingCipher()
+    private val diskThread = Executors.newSingleThreadExecutor { Thread(it, "book-disk") }.asCoroutineDispatcher()
 
     private fun jpeg(page: Int, version: Int = 1) = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), page.toByte(), version.toByte())
 
@@ -74,7 +91,7 @@ class BookPageStoreTest {
     private val fetcher = FakeFetcher()
 
     private fun kotlinx.coroutines.test.TestScope.store() = BookPageStore(
-        book = book, service = service, fetcher = fetcher, directory = dir, cipher = cipher,
+        book = book, service = service, fetcher = fetcher, directory = dir, cipher = cipher, disk = diskThread,
         // As in the app: one failed download must not cancel the others.
         scope = CoroutineScope(backgroundScope.coroutineContext + SupervisorJob(backgroundScope.coroutineContext.job)),
         bundledToc = { emptyList() },
@@ -92,6 +109,25 @@ class BookPageStoreTest {
         val reopened = store()
         assertArrayEquals(jpeg(2), reopened.imageData(2))
         assertEquals("abcd1234", reopened.manifest().watermarkId)
+    }
+
+    @Test fun readingAPageDecryptsItOffTheCallersThread() = runTest {
+        store().imageData(2)
+        cipher.threads.clear()
+        val reopened = store()
+        assertArrayEquals(jpeg(2), reopened.imageData(2))
+        assertTrue(cipher.threads.isNotEmpty())
+        assertTrue("decrypted on ${cipher.threads}", cipher.threads.all { it == "book-disk" })
+    }
+
+    @Test fun prefetchLeavesPagesAlreadyOnTheDeviceAlone() = runTest {
+        val store = store()
+        store.manifest()
+        store.downloadAll()
+        assertEquals(3, dir.walk().count { it.isFile && it.name != "manifest" })
+        cipher.opens = 0
+        store.prefetch(2)
+        assertEquals(0, cipher.opens)
     }
 
     @Test fun expiredLinksAreRenewedOnce() = runTest {

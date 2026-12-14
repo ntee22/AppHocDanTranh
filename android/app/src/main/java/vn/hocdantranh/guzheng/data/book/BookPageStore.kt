@@ -5,6 +5,7 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -67,6 +68,8 @@ class BookPageStore(
     private val scope: CoroutineScope,
     private val bundledToc: () -> List<TocEntry>,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Where pages are read and decrypted: never the UI thread, a page takes a few hundred ms. */
+    private val disk: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val lock = Mutex()
     private var saved: BookManifest? = null
@@ -102,13 +105,13 @@ class BookPageStore(
         return lock.withLock { saved ?: local }
     }
 
-    suspend fun imageData(page: Int): ByteArray {
+    suspend fun imageData(page: Int): ByteArray = withContext(disk) {
         val task = lock.withLock {
-            stored(page)?.let { return it }
+            stored(page)?.let { return@withContext it }
             downloads[page] ?: scope.async { download(page) }.also { downloads[page] = it }
         }
         try {
-            return task.await()
+            task.await()
         } finally {
             lock.withLock { if (downloads[page] === task) downloads.remove(page) }
         }
@@ -119,6 +122,8 @@ class BookPageStore(
         val count = lock.withLock { loadSaved()?.pageCount } ?: book.pageCount
         for (next in listOf(around, around + 1, around + 2, around - 1, around + 3, around + 4, around - 2)) {
             if (next < 1 || next > count) continue
+            // Already on the device: nothing to fetch, and decrypting it here would be wasted.
+            if (lock.withLock { loadSaved() != null && file(next).exists() }) continue
             try {
                 imageData(next)
             } catch (e: CancellationException) {

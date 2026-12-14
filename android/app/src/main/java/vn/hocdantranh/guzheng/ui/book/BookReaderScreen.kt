@@ -12,7 +12,6 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.Typeface
-import android.util.LruCache
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -137,7 +136,7 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
         )
     }
     model.onConnectionBack = { scope.launch { model.resumeDownload() } }
-    val cache = remember { LruCache<String, ImageBitmap>(10) }
+    val cache = remember { PageBitmaps<ImageBitmap>(capacity = 10) }
     var justBought by remember { mutableStateOf(false) }
     var celebrate by remember { mutableStateOf(false) }
     // Opened from the card: the book flies in first, and the reader stays hidden until it lands.
@@ -331,7 +330,7 @@ fun BookReaderScreen(book: Book, onClose: () -> Unit) {
 private fun BookSide(
     content: BookPageContent,
     model: BookReaderModel,
-    cache: LruCache<String, ImageBitmap>,
+    cache: PageBitmaps<ImageBitmap>,
     onMessage: (Int) -> Unit,
 ) {
     when (content) {
@@ -346,16 +345,16 @@ private fun BookSide(
 }
 
 @Composable
-private fun PageImage(page: Int, model: BookReaderModel, cache: LruCache<String, ImageBitmap>) {
+private fun PageImage(page: Int, model: BookReaderModel, cache: PageBitmaps<ImageBitmap>) {
     val context = LocalContext.current
     val owned = model.isOwned
     // A bought book waits for the buyer's tag, so no paid page is ever shown without it.
     val ready = !owned || model.watermarkId != null
     var attempt by remember { mutableIntStateOf(0) }
     val key = pageKey(owned, page)
-    val result by produceState<Result<ImageBitmap>?>(cache.get(key)?.let { Result.success(it) }, key, ready, attempt) {
+    val result by produceState<Result<ImageBitmap>?>(cache.peek(key)?.let { Result.success(it) }, key, ready, attempt) {
         // The slot is reused when the page changes, so never keep the previous page's image.
-        val cached = cache.get(key)
+        val cached = cache.peek(key)
         if (cached != null) {
             value = Result.success(cached)
             return@produceState
@@ -416,10 +415,13 @@ private suspend fun loadPage(
     context: Context,
     model: BookReaderModel,
     page: Int,
-    cache: LruCache<String, ImageBitmap>,
+    cache: PageBitmaps<ImageBitmap>,
 ): ImageBitmap {
     val key = pageKey(model.isOwned, page)
-    cache.get(key)?.let { return it }
+    return cache.get(key) { readAndDecode(context, model, page) }
+}
+
+private suspend fun readAndDecode(context: Context, model: BookReaderModel, page: Int): ImageBitmap {
     val bytes = if (model.isOwned) {
         model.pageData(page)
     } else {
@@ -430,7 +432,6 @@ private suspend fun loadPage(
     val bitmap = withContext(Dispatchers.Default) {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
     } ?: error("not an image")
-    cache.put(key, bitmap)
     return bitmap
 }
 
