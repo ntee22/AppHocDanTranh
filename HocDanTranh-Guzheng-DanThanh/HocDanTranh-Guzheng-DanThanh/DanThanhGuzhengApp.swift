@@ -13,6 +13,7 @@ struct DanThanhGuzhengApp: App {
 
     init() {
         FirebaseApp.configure()
+        AppAudio.usePlayback()
     }
     @State private var showLaunchScreen = true
 

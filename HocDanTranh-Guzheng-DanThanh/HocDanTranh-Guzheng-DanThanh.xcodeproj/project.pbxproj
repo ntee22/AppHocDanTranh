@@ -13,7 +13,18 @@
 		B65752522FA0924900E50E50 /* YouTubePlayerKit in Frameworks */ = {isa = PBXBuildFile; productRef = B65752512FA0924900E50E50 /* YouTubePlayerKit */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		B6B00C012FB0000000B00C00 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B619283A2F34A721007882A5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B61928412F34A721007882A5;
+			remoteInfo = "HocDanTranh-Guzheng-DanThanh";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		B6B00C022FB0000000B00C00 /* GuzhengTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GuzhengTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B61928422F34A721007882A5 /* HocDanTranh-Guzheng-DanThanh.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "HocDanTranh-Guzheng-DanThanh.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -36,6 +47,11 @@
 			path = "HocDanTranh-Guzheng-DanThanh";
 			sourceTree = "<group>";
 		};
+		B6B00C032FB0000000B00C00 /* GuzhengTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = GuzhengTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +66,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B6B00C042FB0000000B00C00 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				B61928442F34A721007882A5 /* HocDanTranh-Guzheng-DanThanh */,
+				B6B00C032FB0000000B00C00 /* GuzhengTests */,
 				B619287A2F34AB32007882A5 /* Frameworks */,
 				B61928432F34A721007882A5 /* Products */,
 			);
@@ -66,6 +90,7 @@
 			isa = PBXGroup;
 			children = (
 				B61928422F34A721007882A5 /* HocDanTranh-Guzheng-DanThanh.app */,
+				B6B00C022FB0000000B00C00 /* GuzhengTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -106,6 +131,27 @@
 			productReference = B61928422F34A721007882A5 /* HocDanTranh-Guzheng-DanThanh.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B6B00C072FB0000000B00C00 /* GuzhengTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B6B00C082FB0000000B00C00 /* Build configuration list for PBXNativeTarget "GuzhengTests" */;
+			buildPhases = (
+				B6B00C062FB0000000B00C00 /* Sources */,
+				B6B00C042FB0000000B00C00 /* Frameworks */,
+				B6B00C052FB0000000B00C00 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B6B00C092FB0000000B00C00 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B6B00C032FB0000000B00C00 /* GuzhengTests */,
+			);
+			name = GuzhengTests;
+			productName = GuzhengTests;
+			productReference = B6B00C022FB0000000B00C00 /* GuzhengTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -114,10 +160,14 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2620;
-				LastUpgradeCheck = 2620;
+				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					B61928412F34A721007882A5 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					B6B00C072FB0000000B00C00 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = B61928412F34A721007882A5;
 					};
 				};
 			};
@@ -142,12 +192,20 @@
 			projectRoot = "";
 			targets = (
 				B61928412F34A721007882A5 /* HocDanTranh-Guzheng-DanThanh */,
+				B6B00C072FB0000000B00C00 /* GuzhengTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B61928402F34A721007882A5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B6B00C052FB0000000B00C00 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -164,7 +222,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B6B00C062FB0000000B00C00 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B6B00C092FB0000000B00C00 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B61928412F34A721007882A5 /* HocDanTranh-Guzheng-DanThanh */;
+			targetProxy = B6B00C012FB0000000B00C00 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		B619284B2F34A722007882A5 /* Debug */ = {
@@ -172,6 +245,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -202,6 +276,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 2544YU86PY;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -225,6 +300,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -235,6 +311,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -265,6 +342,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 2544YU86PY;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -281,6 +359,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -292,12 +371,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
-				DEVELOPMENT_TEAM = 2544YU86PY;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "HocDanTranh-Guzheng-DanThanh/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Học Đàn Tranh - Guzheng - Đan Thanh";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Ứng dụng KHÔNG truy cập camera. Quyền này tồn tại vì thư viện phát hiện cao độ âm thanh có liên kết một API media-capture chung, nhưng tính năng camera không bao giờ được kích hoạt.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Ứng dụng cần truy cập microphone để phát hiện cao độ âm thanh, phục vụ tính năng lên dây đàn tranh.";
@@ -310,7 +389,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "hocdantranh.vn.HocDanTranh-Guzheng-DanThanh";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -329,12 +408,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
-				DEVELOPMENT_TEAM = 2544YU86PY;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "HocDanTranh-Guzheng-DanThanh/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Học Đàn Tranh - Guzheng - Đan Thanh";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Ứng dụng KHÔNG truy cập camera. Quyền này tồn tại vì thư viện phát hiện cao độ âm thanh có liên kết một API media-capture chung, nhưng tính năng camera không bao giờ được kích hoạt.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Ứng dụng cần truy cập microphone để phát hiện cao độ âm thanh, phục vụ tính năng lên dây đàn tranh.";
@@ -347,7 +426,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "hocdantranh.vn.HocDanTranh-Guzheng-DanThanh";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -357,6 +436,42 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B6B00C102FB0000000B00C00 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hocdantranh.vn.GuzhengTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HocDanTranh-Guzheng-DanThanh.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HocDanTranh-Guzheng-DanThanh";
+			};
+			name = Debug;
+		};
+		B6B00C112FB0000000B00C00 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "hocdantranh.vn.GuzhengTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HocDanTranh-Guzheng-DanThanh.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HocDanTranh-Guzheng-DanThanh";
 			};
 			name = Release;
 		};
@@ -377,6 +492,15 @@
 			buildConfigurations = (
 				B619284E2F34A722007882A5 /* Debug */,
 				B619284F2F34A722007882A5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B6B00C082FB0000000B00C00 /* Build configuration list for PBXNativeTarget "GuzhengTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B6B00C102FB0000000B00C00 /* Debug */,
+				B6B00C112FB0000000B00C00 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

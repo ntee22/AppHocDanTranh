@@ -105,7 +105,8 @@ class VideoRepository: ObservableObject {
                     source: source,
                     category: category,
                     order: order,
-                    isVisible: true
+                    isVisible: true,
+                    thumbnailURL: (d["thumbnail"] as? String).flatMap { $0.isEmpty ? nil : $0 }
                 )
             }
 

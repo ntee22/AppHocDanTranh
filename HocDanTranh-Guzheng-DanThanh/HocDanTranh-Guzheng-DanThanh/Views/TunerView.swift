@@ -128,6 +128,8 @@ class TunerEngine: ObservableObject {
         stopReferencePlayback()
         pitchEngine?.stop()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // Left on .record, every video opened afterwards would be silent.
+        AppAudio.usePlayback()
     }
 
     func selectString(_ id: Int) {
@@ -327,6 +329,7 @@ class TunerEngine: ObservableObject {
 struct StringRow: View {
     let string: GString
     let isActive: Bool
+    var verticalPadding: CGFloat = 4
     let onTap: () -> Void
 
     @State private var breathScale: CGFloat = 1.0
@@ -373,10 +376,12 @@ struct StringRow: View {
                             ? Color(hex: "F2E8D5")
                             : Color(hex: "F2E8D5").opacity(0.5)
                     )
-                    .frame(width: 24, alignment: .leading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 34, alignment: .leading)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            .padding(.vertical, verticalPadding)
             .padding(.horizontal, 20)
             .background(
                 isActive
@@ -411,24 +416,28 @@ struct CentsMeter: View {
     let cents: Double
     let isInTune: Bool
     let isSounding: Bool
+    /// Track height and points per cent; the wide layout draws a bigger needle.
+    var height: CGFloat = 48
+    var pointsPerCent: CGFloat = 1.8
 
     var body: some View {
+        let k = height / 48
         ZStack {
             RoundedRectangle(cornerRadius: 6)
                 .fill(Color(hex: "EFE0C7").opacity(0.7))
-                .frame(height: 48)
+                .frame(height: height)
 
             Rectangle()
                 .fill(Color(hex: "6B7C5E").opacity(0.12))
-                .frame(width: 20, height: 48)
+                .frame(width: pointsPerCent * 11, height: height)
 
             ForEach([-40, -20, 0, 20, 40], id: \.self) { v in
                 Rectangle()
                     .fill(v == 0
                         ? Color(hex: "6B7C5E")
                         : Color(hex: "8A7B66").opacity(0.3))
-                    .frame(width: v == 0 ? 2 : 1, height: 36)
-                    .offset(x: CGFloat(v) * 1.8)
+                    .frame(width: v == 0 ? 2 : 1, height: 36 * k)
+                    .offset(x: CGFloat(v) * pointsPerCent)
             }
 
             if isSounding {
@@ -436,9 +445,9 @@ struct CentsMeter: View {
                     .fill(isInTune
                         ? Color(hex: "6B7C5E")
                         : Color(hex: "B84A3E"))
-                    .frame(width: 3, height: 38)
+                    .frame(width: 3, height: 38 * k)
                     .cornerRadius(1.5)
-                    .offset(x: CGFloat(max(-40, min(40, cents))) * 1.8)
+                    .offset(x: CGFloat(max(-40, min(40, cents))) * pointsPerCent)
                     .shadow(
                         color: isInTune
                             ? Color(hex: "6B7C5E").opacity(0.6)
@@ -459,7 +468,7 @@ struct CentsMeter: View {
             .font(.system(size: 9, weight: .semibold))
             .foregroundColor(Color(hex: "8A7B66"))
             .padding(.horizontal, 10)
-            .offset(y: 14)
+            .offset(y: 14 * k)
         }
         .opacity(isSounding ? 1.0 : 0.45)
     }
@@ -518,155 +527,55 @@ struct TunerView: View {
         ZStack {
             PaperBackground()
 
-            VStack(spacing: 0) {
+            GeometryReader { geo in
+                Group {
+                    if geo.size.width >= WideLayout.twoPaneMinWidth && geo.size.height > geo.size.width {
+                        // Wide but tall (iPad / Duo inner display held upright): one centered
+                        // column — a big meter on top, the strings filling the rest — so
+                        // nothing is stranded in a half-empty side column.
+                        VStack(spacing: 0) {
+                            header
+                            activeStringCard(large: true)
+                            stringListHeader
+                            stringList(roomy: true)
+                            legend
+                        }
+                        .frame(maxWidth: 640)
+                    } else if geo.size.width >= WideLayout.twoPaneMinWidth {
+                        // Landscape: the meter stays in view on the left while the strings
+                        // scroll on the right, so there's no scrolling between plucking and
+                        // reading the needle.
+                        VStack(spacing: 0) {
+                            header
+                            HStack(alignment: .top, spacing: 0) {
+                                VStack(spacing: 0) {
+                                    activeStringCard(large: true)
+                                    legend
+                                    Spacer(minLength: 0)
+                                }
+                                .frame(maxWidth: 520)
+                                .frame(width: geo.size.width * 0.5, alignment: .top)
 
-                // ── HEADER ──
-                HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        OverlineLabel(text: "調音 · Tuner")
-                        HStack(spacing: 4) {
-                            Text(isEnglish ? "Tune" : "Lên dây")
-                                .font(.system(size: 32, weight: .medium, design: .serif))
-                                .foregroundColor(Color.inkDark)
-                            Text("Đàn Tranh")
-                                .font(.system(size: 32, weight: .light, design: .serif))
-                                .italic()
-                                .foregroundColor(Color.sageDark)
+                                VStack(spacing: 0) {
+                                    stringListHeader
+                                    stringList(roomy: true)
+                                }
+                                .frame(maxWidth: 520)
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                    } else {
+                        VStack(spacing: 0) {
+                            header
+                            activeStringCard(large: false)
+                            stringListHeader
+                            stringList(roomy: false)
+                            legend
                         }
                     }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 5) {
-                        HStack(spacing: 8) {
-                            helpButton
-                            Text("Tone D")
-                                .font(.system(size: 15, weight: .semibold, design: .serif))
-                                .italic()
-                                .foregroundColor(Color.sageDark)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Color.sageDark.opacity(0.12))
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(Color.sageDark.opacity(0.3), lineWidth: 1))
-                        }
-                        HStack(spacing: 5) {
-                            Circle()
-                                .fill(tuner.isSounding ? Color.sageDark : Color.inkMuted.opacity(0.3))
-                                .frame(width: 6, height: 6)
-                                .animation(.easeInOut(duration: 0.3), value: tuner.isSounding)
-                            Text(tuner.isSounding
-                                 ? (isEnglish ? "🎙️ Listening" : "🎙️ Đang nhận âm")
-                                 : (isEnglish ? "👂 Waiting..." : "👂 Lắng nghe..."))
-                                .font(.system(size: 10))
-                                .foregroundColor(Color.inkMuted)
-                        }
-                    }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 56)
-                .padding(.bottom, 10)
-
-                // ── ACTIVE STRING CARD ──
-                VStack(spacing: 4) {
-                    HStack(alignment: .center) {
-                        (Text("Dây ")
-                            .font(.system(size: 28, weight: .light, design: .serif))
-                            .foregroundColor(Color.inkDark)
-                        + Text("\(activeString.id)")
-                            .font(.system(size: 28, weight: .medium, design: .serif))
-                            .italic()
-                        )
-                        .foregroundColor(
-                            tuner.isInTune && tuner.isSounding ? Color.sageDark : Color.inkDark
-                        )
-                        .animation(.easeInOut(duration: 0.3), value: tuner.isInTune)
-
-                        Text(activeString.label)
-                            .font(.system(size: 15, weight: .medium, design: .serif))
-                            .italic()
-                            .foregroundColor(Color.inkSoft)
-                            .padding(.leading, 6)
-
-                        Text(String(format: "%.1f Hz", activeString.frequency))
-                            .font(.system(size: 11))
-                            .foregroundColor(Color.inkMuted.opacity(0.7))
-                            .padding(.leading, 2)
-
-                        Spacer()
-
-                        Text(statusText)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(statusColor)
-                            .multilineTextAlignment(.trailing)
-                    }
-
-                    centMeter
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(
-                    LinearGradient(
-                        colors: [Color.paperWarm.opacity(0.9), Color.paperDeep.opacity(0.85)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(Color.inkMuted.opacity(0.22), lineWidth: 1)
-                )
-                .padding(.horizontal, 24)
-                .padding(.bottom, 10)
-
-                // ── STRING LIST HEADER ──
-                HStack {
-                    OverlineLabel(text: isEnglish ? "Strings · 21 strings" : "Dây · 21 strings")
-                    Spacer()
-                    Text(isEnglish ? "High ↑" : "Cao ↑")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(Color.inkMuted.opacity(0.7))
-                }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 6)
-
-                // ── STRING LIST ──
-                ScrollView {
-                    VStack(spacing: 1) {
-                        ForEach(GUZHENG_STRINGS.reversed()) { string in
-                            StringRow(
-                                string: string,
-                                isActive: tuner.activeStringID == string.id,
-                                onTap: { tuner.selectString(string.id) }
-                            )
-                        }
-                    }
-                    .padding(.vertical, 8)
-                }
-                .frame(maxHeight: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(LinearGradient(
-                            colors: [Color.woodDark, Color.wood.opacity(0.85), Color.woodDark],
-                            startPoint: .leading, endPoint: .trailing
-                        ))
-                        .shadow(color: Color.inkDark.opacity(0.2), radius: 6, x: 0, y: 2)
-                )
-                .padding(.horizontal, 24)
-
-                // ── LEGEND ──
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(Color(hex: "8FBF7A"))
-                        .frame(width: 18, height: 2.5)
-                        .shadow(color: Color(hex: "8FBF7A").opacity(0.5), radius: 2)
-                    Text(isEnglish ? "String La (5/A) — green reference string 💚" : "Dây La (5/A) — dây xanh định vị 💚")
-                        .font(.system(size: 10))
-                        .foregroundColor(Color.inkMuted)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 6)
-                .padding(.bottom, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .blur(radius: showGuide ? 6 : 0)
             .animation(.easeInOut(duration: 0.28), value: showGuide)
 
@@ -696,15 +605,171 @@ struct TunerView: View {
         .onDisappear { tuner.stop() }
     }
 
-    // Reuses the existing CentsMeter but wired to app color palette
-    private var centMeter: some View {
-        CentsMeter(
-            cents: tuner.cents,
-            isInTune: tuner.isInTune,
-            isSounding: tuner.isSounding
-        )
+    // MARK: - Sections (shared by the narrow and wide layouts)
+
+    /// Title, help button, tone badge and the listening dot.
+    private var header: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                OverlineLabel(text: "調音 · Tuner")
+                HStack(spacing: 4) {
+                    Text(isEnglish ? "Tune" : "Lên dây")
+                        .font(.system(size: 32, weight: .medium, design: .serif))
+                        .foregroundColor(Color.inkDark)
+                    Text("Đàn Tranh")
+                        .font(.system(size: 32, weight: .light, design: .serif))
+                        .italic()
+                        .foregroundColor(Color.sageDark)
+                }
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 5) {
+                HStack(spacing: 8) {
+                    helpButton
+                    Text("Tone D")
+                        .font(.system(size: 15, weight: .semibold, design: .serif))
+                        .italic()
+                        .foregroundColor(Color.sageDark)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.sageDark.opacity(0.12))
+                        .clipShape(Capsule())
+                        .overlay(Capsule().stroke(Color.sageDark.opacity(0.3), lineWidth: 1))
+                }
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(tuner.isSounding ? Color.sageDark : Color.inkMuted.opacity(0.3))
+                        .frame(width: 6, height: 6)
+                        .animation(.easeInOut(duration: 0.3), value: tuner.isSounding)
+                    Text(tuner.isSounding
+                         ? (isEnglish ? "🎙️ Listening" : "🎙️ Đang nhận âm")
+                         : (isEnglish ? "👂 Waiting..." : "👂 Lắng nghe..."))
+                        .font(.system(size: 10))
+                        .foregroundColor(Color.inkMuted)
+                }
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 56)
+        .padding(.bottom, 10)
     }
 
+    /// The string being tuned, its status and the cents meter.
+    private func activeStringCard(large: Bool) -> some View {
+        VStack(spacing: large ? 14 : 4) {
+            HStack(alignment: .center) {
+                (Text("Dây ")
+                    .font(.system(size: large ? 44 : 28, weight: .light, design: .serif))
+                    .foregroundColor(Color.inkDark)
+                + Text("\(activeString.id)")
+                    .font(.system(size: large ? 44 : 28, weight: .medium, design: .serif))
+                    .italic()
+                )
+                .foregroundColor(
+                    tuner.isInTune && tuner.isSounding ? Color.sageDark : Color.inkDark
+                )
+                .animation(.easeInOut(duration: 0.3), value: tuner.isInTune)
+
+                Text(activeString.label)
+                    .font(.system(size: large ? 20 : 15, weight: .medium, design: .serif))
+                    .italic()
+                    .foregroundColor(Color.inkSoft)
+                    .padding(.leading, 6)
+
+                Text(String(format: "%.1f Hz", activeString.frequency))
+                    .font(.system(size: large ? 14 : 11))
+                    .foregroundColor(Color.inkMuted.opacity(0.7))
+                    .padding(.leading, 2)
+
+                Spacer()
+
+                Text(statusText)
+                    .font(.system(size: large ? 16 : 12, weight: .semibold))
+                    .foregroundColor(statusColor)
+                    .multilineTextAlignment(.trailing)
+            }
+
+            CentsMeter(
+                cents: tuner.cents,
+                isInTune: tuner.isInTune,
+                isSounding: tuner.isSounding,
+                height: large ? 96 : 48,
+                pointsPerCent: large ? 3.4 : 1.8
+            )
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, large ? 20 : 10)
+        .background(
+            LinearGradient(
+                colors: [Color.paperWarm.opacity(0.9), Color.paperDeep.opacity(0.85)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.inkMuted.opacity(0.22), lineWidth: 1)
+        )
+        .padding(.horizontal, 24)
+        .padding(.bottom, 10)
+    }
+
+    /// Overline above the 21 strings.
+    private var stringListHeader: some View {
+        HStack {
+            OverlineLabel(text: isEnglish ? "Strings · 21 strings" : "Dây · 21 strings")
+            Spacer()
+            Text(isEnglish ? "High ↑" : "Cao ↑")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(Color.inkMuted.opacity(0.7))
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 6)
+    }
+
+    /// The 21 strings, highest at the top.
+    private func stringList(roomy: Bool) -> some View {
+        ScrollView {
+            VStack(spacing: 1) {
+                ForEach(GUZHENG_STRINGS.reversed()) { string in
+                    StringRow(
+                        string: string,
+                        isActive: tuner.activeStringID == string.id,
+                        verticalPadding: roomy ? 9 : 4,
+                        onTap: { tuner.selectString(string.id) }
+                    )
+                }
+            }
+            .padding(.vertical, 8)
+        }
+        // Roomy rows end where the strings do; the tall wood slab used to run on empty.
+        .frame(maxHeight: roomy ? 21 * 34 + 16 : .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(LinearGradient(
+                    colors: [Color.woodDark, Color.wood.opacity(0.85), Color.woodDark],
+                    startPoint: .leading, endPoint: .trailing
+                ))
+                .shadow(color: Color.inkDark.opacity(0.2), radius: 6, x: 0, y: 2)
+        )
+        .padding(.horizontal, 24)
+    }
+
+    /// Explains the green reference string.
+    private var legend: some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color(hex: "8FBF7A"))
+                .frame(width: 18, height: 2.5)
+                .shadow(color: Color(hex: "8FBF7A").opacity(0.5), radius: 2)
+            Text(isEnglish ? "String La (5/A) — green reference string 💚" : "Dây La (5/A) — dây xanh định vị 💚")
+                .font(.system(size: 10))
+                .foregroundColor(Color.inkMuted)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
+    }
     // "?" header button — reopens the tutorial popup anytime
     private var helpButton: some View {
         Button { withAnimation(.easeInOut(duration: 0.28)) { showGuide = true } } label: {

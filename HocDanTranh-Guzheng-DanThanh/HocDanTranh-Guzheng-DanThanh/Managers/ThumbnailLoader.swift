@@ -1,50 +1,43 @@
 import UIKit
 import Combine
 
-private struct TikTokOEmbed: Codable {
-    let thumbnailUrl: String
-    let title: String
-    enum CodingKeys: String, CodingKey {
-        case thumbnailUrl = "thumbnail_url"
-        case title
-    }
-}
-
 class ThumbnailLoader: ObservableObject {
     @Published var image: UIImage?
+    /// No cover could be found; views show a placeholder instead of spinning forever.
+    @Published var failed = false
 
     func load(for item: VideoItem) {
+        guard image == nil else { return }
+
+        if let stored = item.thumbnailURL, let url = URL(string: stored) {
+            fetchImage(from: url)
+            return
+        }
+
         switch item.source {
 
         case .youtube:
             guard let id = extractYouTubeID(from: item.url),
                   let url = URL(string: "https://img.youtube.com/vi/\(id)/mqdefault.jpg")
-            else { return }
+            else { return fail() }
             fetchImage(from: url)
 
         case .tiktok:
-            let encoded = item.url.addingPercentEncoding(
-                withAllowedCharacters: .urlQueryAllowed
-            ) ?? ""
-            guard let oembedURL = URL(
-                string: "https://www.tiktok.com/oembed?url=\(encoded)"
-            ) else { return }
-
-            URLSession.shared.dataTask(with: oembedURL) { [weak self] data, _, _ in
-                guard let data,
-                      let resp = try? JSONDecoder().decode(TikTokOEmbed.self, from: data),
-                      let imgURL = URL(string: resp.thumbnailUrl)
-                else { return }
-                self?.fetchImage(from: imgURL)
-            }.resume()
+            // TikTok's oEmbed no longer returns a cover, so don't hit the network:
+            // show the "Video TikTok" placeholder straight away.
+            fail()
         }
     }
 
     private func fetchImage(from url: URL) {
         URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-            guard let data, let img = UIImage(data: data) else { return }
+            guard let data, let img = UIImage(data: data) else { self?.fail(); return }
             DispatchQueue.main.async { self?.image = img }
         }.resume()
+    }
+
+    private func fail() {
+        DispatchQueue.main.async { self.failed = true }
     }
 
     private func extractYouTubeID(from url: String) -> String? {

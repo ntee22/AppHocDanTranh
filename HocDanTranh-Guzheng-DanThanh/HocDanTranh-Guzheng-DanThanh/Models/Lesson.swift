@@ -7,6 +7,14 @@
 
 import Foundation
 
+/// A second video shown inside a lesson's detail (e.g. the full-song backing-track run).
+struct LessonExtraVideo: Codable, Hashable {
+    let title: String
+    let subtitle: String
+    let videoID: String
+    let duration: String
+}
+
 /// Represents a single Guzheng lesson with metadata and access control
 struct Lesson: Identifiable, Codable, Hashable {
     let id: String
@@ -28,6 +36,8 @@ struct Lesson: Identifiable, Codable, Hashable {
     let practiceTips: [String]
     let whatYoullLearn: [String]
     let funFact: String?
+    /// Additional videos shown below the main one in the detail screen.
+    let extraVideos: [LessonExtraVideo]
 
     init(
         id: String = UUID().uuidString,
@@ -43,7 +53,8 @@ struct Lesson: Identifiable, Codable, Hashable {
         description: String = "",
         practiceTips: [String] = [],
         whatYoullLearn: [String] = [],
-        funFact: String? = nil
+        funFact: String? = nil,
+        extraVideos: [LessonExtraVideo] = []
     ) {
         self.id = id
         self.lessonNumber = lessonNumber
@@ -59,6 +70,7 @@ struct Lesson: Identifiable, Codable, Hashable {
         self.practiceTips = practiceTips
         self.whatYoullLearn = whatYoullLearn
         self.funFact = funFact
+        self.extraVideos = extraVideos
     }
 }
 
@@ -203,15 +215,41 @@ extension Lesson {
                 funFact: "Lướt dây là kỹ thuật 'signature' của Guzheng mà không nhạc cụ nào khác tạo ra được y hệt! Trong tiếng Trung nó được gọi là 刮奏 (guā zòu) — nghe như tiếng mưa rào hay suối chảy vậy 🌊"
             ),
 
-            // MARK: Coming Soon (7–16) — 7 is free; 8–16 are the paid course
+            // MARK: 7 is free and released; 8–16 are the paid course
             // (`course_basic_1490k`) and stay "coming soon" while FeatureFlags.iapEnabled is false.
             Lesson(
                 lessonNumber: 7,
                 title: "Hướng dẫn Nụ Hồng Mong Manh",
                 subtitle: "Fragile Rose Bud — Song Tutorial",
-                thumbnailURL: "",
-                videoID: "",
-                isFree: true, duration: ""
+                thumbnailURL: "https://img.youtube.com/vi/00d3LChGHF4/maxresdefault.jpg",
+                videoID: "00d3LChGHF4",
+                isFree: true, duration: "18:39",
+                isYouTube: true, isPortrait: true,
+                description: "Bài hát đầu tiên của khóa học! Cô chia \"Nụ Hồng Mong Manh\" thành 3 phần để học từng phần, rồi ghép cả bài với nhạc nền.",
+                practiceTips: [
+                    "Nghe bài nhiều lần trước khi tập.",
+                    "Đọc tên nốt trước khi đánh.",
+                    "Tập từng hàng rồi mới ghép cả bài.",
+                    "Mở beat và đọc nốt theo để biết sai chỗ nào.",
+                    "Tập chậm rồi về dần đúng tốc độ.",
+                    "Dùng bộ móng tốt để giảm tiếng lạch cạch."
+                ],
+                whatYoullLearn: [
+                    "Chia bài làm 3 phần để học từng phần",
+                    "Dấu lặp lại, và khung 1 / khung 2",
+                    "Lướt dây quãng ngắn, rung nhẹ",
+                    "Đánh nhiều nốt đều trên một dây, nhịp nghỉ",
+                    "Ghép bài với nhạc nền"
+                ],
+                funFact: "Cả bài chỉ dùng 5 nốt! Gồm 34 ô nhịp, nhịp 78, đánh trọn bài cùng beat gần 2,5 phút. Bài sau cô sẽ dạy kỹ năng tay phải ngón thứ tư và ngón trái đánh ngược. 🌹",
+                extraVideos: [
+                    LessonExtraVideo(
+                        title: "Ghép cả bài cùng beat",
+                        subtitle: "Full song with backing track",
+                        videoID: "GX6iT-z8mTo",
+                        duration: "3:18"
+                    )
+                ]
             ),
             Lesson(
                 lessonNumber: 8,

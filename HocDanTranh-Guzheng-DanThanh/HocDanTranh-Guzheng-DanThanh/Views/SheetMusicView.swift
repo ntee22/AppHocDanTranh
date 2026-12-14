@@ -232,10 +232,25 @@ struct SheetMusicView: View {
 
     // MARK: Content
 
-    @ViewBuilder
+    /// The book scrolls with the list and stays up whatever happens to the list; a search hides it.
     private var content: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 10) {
+                if searchText.isEmpty {
+                    BookHeroCard(book: .coTranh)
+                        .padding(.bottom, 4)
+                }
+                sheetList
+            }
+            .padding(.horizontal, 18)
+            .readableContentWidth()
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    @ViewBuilder
+    private var sheetList: some View {
         if let errorMsg = repo.errorMessage {
-            Spacer()
             VStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 32))
@@ -254,18 +269,10 @@ struct SheetMusicView: View {
                     .padding(.top, 4)
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 60)
-            Spacer()
+            .padding(.top, 40)
         } else if repo.isLoading && repo.sheets.isEmpty {
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 10) {
-                    ForEach(0..<6, id: \.self) { _ in SheetSkeletonCard() }
-                }
-                .padding(.horizontal, 18)
-                .readableContentWidth()
-            }
+            ForEach(0..<6, id: \.self) { _ in SheetSkeletonCard() }
         } else if filtered.isEmpty {
-            Spacer()
             VStack(spacing: 12) {
                 Text("樂")
                     .font(.system(size: 48))
@@ -278,21 +285,13 @@ struct SheetMusicView: View {
                     .foregroundColor(Color.inkMuted)
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 60)
-            Spacer()
+            .padding(.top, 40)
         } else {
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 10) {
-                    ForEach(filtered) { sheet in
-                        SheetCard(sheet: sheet) {
-                            selectedSheet = sheet
-                        }
-                    }
+            ForEach(filtered) { sheet in
+                SheetCard(sheet: sheet) {
+                    selectedSheet = sheet
                 }
-                .padding(.horizontal, 18)
-                .readableContentWidth()
             }
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 }
@@ -401,6 +400,43 @@ struct SheetViewer: View {
         let url: URL
     }
 
+    /// One sheet page: tap opens the zoom view.
+    @ViewBuilder
+    private func pageView(_ idx: Int, _ urlStr: String) -> some View {
+        if let url = directImageURL(urlStr) {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let img):
+                    img.resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .cornerRadius(8)
+                        .shadow(color: Color.black.opacity(0.1), radius: 8, y: 4)
+                        .padding(.horizontal, 16)
+                        .onTapGesture {
+                            zoomPage = PageSelection(id: idx, url: url)
+                        }
+                case .failure:
+                    VStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .foregroundColor(Color.inkMuted)
+                        Text("Không thể tải trang \(idx + 1)")
+                            .font(.system(size: 13))
+                            .foregroundColor(Color.inkMuted)
+                    }
+                    .frame(height: 200)
+                default:
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.paperDeep.opacity(0.5))
+                            .frame(height: 300)
+                        ProgressView().tint(Color.inkMuted)
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+
     var body: some View {
         ZStack {
             Color.paper.ignoresSafeArea()
@@ -440,54 +476,57 @@ struct SheetViewer: View {
                     .padding(.horizontal, 40)
                     .padding(.bottom, 8)
 
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 8) {
-                        // Hint shown once above first page
-                        HStack(spacing: 6) {
-                            Image(systemName: "hand.tap")
-                                .font(.system(size: 11))
-                            Text("👆 Nhấn vào trang để phóng to xem cho rõ nhé!")
-                                .font(.system(size: 11))
-                        }
-                        .foregroundColor(Color.inkMuted.opacity(0.6))
-                        .padding(.bottom, 4)
+                GeometryReader { geo in
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 8) {
+                            // Hint shown once above first page
+                            HStack(spacing: 6) {
+                                Image(systemName: "hand.tap")
+                                    .font(.system(size: 11))
+                                Text("Nhấn vào trang để phóng to xem cho rõ nhé!")
+                                    .font(.system(size: 11))
+                            }
+                            .foregroundColor(Color.inkMuted.opacity(0.6))
+                            .padding(.bottom, 4)
 
-                        ForEach(Array(sheet.pages.enumerated()), id: \.offset) { idx, urlStr in
-                            if let url = directImageURL(urlStr) {
-                                AsyncImage(url: url) { phase in
-                                    switch phase {
-                                    case .success(let img):
-                                        img.resizable()
-                                            .aspectRatio(contentMode: .fit)
-                                            .cornerRadius(8)
-                                            .shadow(color: Color.black.opacity(0.1), radius: 8, y: 4)
-                                            .padding(.horizontal, 16)
-                                            .onTapGesture {
-                                                zoomPage = PageSelection(id: idx, url: url)
+                            if geo.size.width >= WideLayout.twoPaneMinWidth {
+                                // Landscape (iPhone Duo / iPad): two pages side by side like a
+                                // music book on a stand — pages 1–2, 3–4, …
+                                // A lone page (one-page sheet, or the last odd one) is centered at
+                                // a readable width instead of hugging the left half.
+                                let single = min(geo.size.width - 48, 720)
+                                if sheet.pages.count == 1 || geo.size.height > geo.size.width {
+                                    // One page per row: a lone page, or a tall screen where
+                                    // two side-by-side pages would each be tiny.
+                                    ForEach(Array(sheet.pages.enumerated()), id: \.offset) { idx, urlStr in
+                                        pageView(idx, urlStr)
+                                            .frame(maxWidth: single)
+                                            .frame(maxWidth: .infinity)
+                                    }
+                                } else {
+                                    ForEach(Array(stride(from: 0, to: sheet.pages.count, by: 2)), id: \.self) { first in
+                                        if first + 1 < sheet.pages.count {
+                                            HStack(alignment: .top, spacing: 0) {
+                                                pageView(first, sheet.pages[first])
+                                                    .frame(maxWidth: .infinity)
+                                                pageView(first + 1, sheet.pages[first + 1])
+                                                    .frame(maxWidth: .infinity)
                                             }
-                                    case .failure:
-                                        VStack(spacing: 8) {
-                                            Image(systemName: "exclamationmark.triangle")
-                                                .foregroundColor(Color.inkMuted)
-                                            Text("Không thể tải trang \(idx + 1)")
-                                                .font(.system(size: 13))
-                                                .foregroundColor(Color.inkMuted)
+                                        } else {
+                                            pageView(first, sheet.pages[first])
+                                                .frame(maxWidth: geo.size.width / 2)
+                                                .frame(maxWidth: .infinity)
                                         }
-                                        .frame(height: 200)
-                                    default:
-                                        ZStack {
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .fill(Color.paperDeep.opacity(0.5))
-                                                .frame(height: 300)
-                                            ProgressView().tint(Color.inkMuted)
-                                        }
-                                        .padding(.horizontal, 16)
                                     }
                                 }
+                            } else {
+                                ForEach(Array(sheet.pages.enumerated()), id: \.offset) { idx, urlStr in
+                                    pageView(idx, urlStr)
+                                }
                             }
-                        }
 
-                        Spacer().frame(height: 40)
+                            Spacer().frame(height: 40)
+                        }
                     }
                 }
             }
