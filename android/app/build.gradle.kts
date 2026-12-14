@@ -29,7 +29,7 @@ android {
         applicationId = "vn.hocdantranh.guzheng"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         versionName = "1.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("vi", "en")
